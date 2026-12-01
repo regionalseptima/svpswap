@@ -32,14 +32,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---------- Where am I: mark the current section in the nav ---------- */
-  const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+  const navLinks = [...document.querySelectorAll('.nav__links a')].filter((a) => a.hash && a.pathname === location.pathname);
   if ('IntersectionObserver' in window) {
     const sectionIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           navLinks.forEach((a) => {
-            if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
+            if (a.hash === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
             else a.removeAttribute('aria-current');
           });
         });
@@ -78,34 +78,6 @@
       toggle.focus();
     }
   });
-
-  /* ---------- Scroll reveal ----------
-     One entrance per group; siblings get short, non-uniform offsets. */
-  const reveals = [...document.querySelectorAll('.reveal')];
-  const offsets = [0, 60, 110, 150, 185, 215, 240];
-  const groups = new Map();
-  reveals.forEach((el) => {
-    const parent = el.parentElement;
-    const i = groups.get(parent) ?? 0;
-    groups.set(parent, i + 1);
-    el.style.setProperty('--delay', `${offsets[Math.min(i, offsets.length - 1)]}ms`);
-  });
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.setAttribute('data-in', '');
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.setAttribute('data-in', ''));
-  }
 
   /* ---------- Team bios ---------- */
   const people = {
