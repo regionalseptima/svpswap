@@ -12,10 +12,10 @@
   color-scheme: light;
 
   /* Color (de la marca) */
-  --azul-marca: #3098f8;   /* el azul del logo: monograma y piezas grandes */
+  --azul-marca: #239afc;   /* celeste del logo ("Moreno Bech" y el óvalo) */
   --azul-campo: #1a6fc4;   /* superficie con texto blanco (AA 4.9:1) */
-  --azul-noche: #0b3a66;   /* botones, enlaces, franja de contacto (11:1) */
-  --azul-noche-2: #082c4e;
+  --azul-noche: #010552;   /* marino del logo ("Estudio" y "MB"): botones, enlaces, contacto */
+  --azul-noche-2: #000338;
   --celeste: #eaf4fe;
   --celeste-2: #d6e8fb;
   --tinta: #17222e;
@@ -203,7 +203,7 @@ ul, ol { padding: 0; list-style: none; }
   right: 0;
   top: 100%;
   height: 10px;
-  background: linear-gradient(rgba(11, 58, 102, 0.1), rgba(11, 58, 102, 0));
+  background: linear-gradient(rgba(1, 5, 82, 0.1), rgba(1, 5, 82, 0));
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -225,31 +225,12 @@ ul, ol { padding: 0; list-style: none; }
   text-decoration: none;
   min-width: 0;
 }
-.brand__mark {
-  display: inline-grid;
-  place-items: center;
-  width: 2.5rem;
+.brand__logo {
+  display: block;
+  width: auto;
   height: 2.5rem;
-  border-radius: 8px;
-  background: var(--azul-marca);
-  color: var(--blanco);
-  font: italic 800 1.125rem/1 var(--display);
-  letter-spacing: -0.06em;
-  padding-right: 0.1em;
 }
-.brand__mark--small {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 5px;
-  font-size: 0.6875rem;
-  vertical-align: -0.35em;
-}
-.brand__name {
-  font: 700 1.0625rem/1.1 var(--display);
-  letter-spacing: -0.01em;
-  color: var(--azul-noche);
-  white-space: nowrap;
-}
+.brand--logo img { display: block; width: auto; height: 2.5rem; }
 
 .nav__links {
   display: none;
@@ -335,7 +316,7 @@ ul, ol { padding: 0; list-style: none; }
   display: grid;
   padding: 0.25rem var(--gutter) 1.25rem;
   background: var(--blanco);
-  box-shadow: 0 16px 32px -20px rgba(11, 58, 102, 0.35);
+  box-shadow: 0 16px 32px -20px rgba(1, 5, 82, 0.35);
   clip-path: inset(0 0 100% 0);
   transition: clip-path 180ms var(--ease-out);
 }
@@ -353,8 +334,8 @@ ul, ol { padding: 0; list-style: none; }
 }
 .mobile-menu a:last-child { border-bottom: 0; }
 
-@media (max-width: 479px) {
-  .brand__name { display: none; }
+@media (max-width: 379px) {
+  .brand__logo { height: 2rem; }
 }
 @media (min-width: 860px) {
   .nav__links { display: flex; }
@@ -372,14 +353,14 @@ ul, ol { padding: 0; list-style: none; }
   isolation: isolate;
 }
 
-/* The logo's italic MB, at architectural scale, cropped by the edge. */
+/* The logo's serif MB, at architectural scale, cropped by the edge. */
 .hero__mark {
   position: absolute;
   z-index: -1;
-  right: -0.06em;
-  bottom: -0.2em;
-  font: italic 800 clamp(16rem, 46vw, 40rem)/0.8 var(--display);
-  letter-spacing: -0.08em;
+  right: -0.04em;
+  bottom: -0.16em;
+  font: 600 clamp(16rem, 46vw, 40rem)/0.8 var(--text);
+  letter-spacing: -0.06em;
   color: var(--azul-marca);
   user-select: none;
   pointer-events: none;
@@ -754,6 +735,8 @@ ul, ol { padding: 0; list-style: none; }
   color: var(--piedra);
 }
 .footer__inner { display: grid; gap: 0.5rem; }
+.footer__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.footer__logo { width: auto; height: 2rem; }
 @media (min-width: 860px) {
   .footer__inner { grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
 }
@@ -791,8 +774,8 @@ ul, ol { padding: 0; list-style: none; }
   border-radius: 16px;
   background: var(--blanco);
   box-shadow:
-    0 0 0 1px rgba(11, 58, 102, 0.06),
-    0 2px 6px rgba(11, 58, 102, 0.06),
+    0 0 0 1px rgba(1, 5, 82, 0.06),
+    0 2px 6px rgba(1, 5, 82, 0.06),
     0 32px 72px -24px rgba(8, 25, 44, 0.45);
   transform-origin: var(--origin, 50% 50%);
   opacity: 0;

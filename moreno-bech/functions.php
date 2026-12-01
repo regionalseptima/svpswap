@@ -81,7 +81,7 @@ add_filter( 'wp_resource_hints', 'mb_resource_hints', 10, 2 );
  */
 function mb_favicon() {
 	if ( ! has_site_icon() ) {
-		printf( '<link rel="icon" href="%s" type="image/svg+xml" />' . "\n", esc_url( MB_URI . '/assets/img/favicon.svg' ) );
+		printf( '<link rel="icon" href="%s" type="image/png" />' . "\n", esc_url( MB_URI . '/assets/img/favicon.png' ) );
 	}
 	echo '<meta name="theme-color" content="#ffffff" />' . "\n";
 }

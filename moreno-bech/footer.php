@@ -9,7 +9,13 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <footer class="footer">
 	<div class="wrap footer__inner">
-		<p><span class="brand__mark brand__mark--small" aria-hidden="true"><?php echo esc_html( mb_initials() ); ?></span> <span translate="no"><?php bloginfo( 'name' ); ?></span>. <?php echo esc_html( mb_get( 'footer_about' ) ); ?></p>
+		<p class="footer__brand">
+			<?php
+			$mb_logo = has_custom_logo() ? wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'medium' ) : MB_URI . '/assets/img/logo.png';
+			?>
+			<img class="footer__logo" src="<?php echo esc_url( $mb_logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" loading="lazy" />
+			<span><?php echo esc_html( mb_get( 'footer_about' ) ); ?></span>
+		</p>
 		<?php if ( has_nav_menu( 'pie' ) ) : ?>
 			<nav class="footer__links" aria-label="<?php esc_attr_e( 'Pie de página', 'moreno-bech' ); ?>"><?php mb_menu_links( 'pie' ); ?></nav>
 		<?php endif; ?>
