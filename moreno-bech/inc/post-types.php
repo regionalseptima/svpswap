@@ -71,8 +71,78 @@ function mb_register_post_types() {
 			'map_meta_cap'    => true,
 		)
 	);
+
+	register_taxonomy(
+		'mb_familia',
+		'mb_servicio',
+		array(
+			'labels'            => array(
+				'name'          => 'Familias',
+				'singular_name' => 'Familia',
+				'add_new_item'  => 'Agregar familia',
+				'edit_item'     => 'Editar familia',
+				'all_items'     => 'Todas las familias',
+			),
+			'description'       => 'Agrupa los servicios en la portada. Se muestran en el orden en que se crearon.',
+			'public'            => false,
+			'show_ui'           => true,
+			'show_in_rest'      => true,
+			'show_admin_column' => true,
+			'hierarchical'      => true,
+		)
+	);
 }
 add_action( 'init', 'mb_register_post_types' );
+
+/**
+ * Servicios agrupados por familia, en orden.
+ *
+ * @return array<int,array{title:string,items:WP_Post[]}>
+ */
+function mb_service_groups() {
+	$services = get_posts(
+		array(
+			'post_type'   => 'mb_servicio',
+			'numberposts' => -1,
+			'orderby'     => 'menu_order title',
+			'order'       => 'ASC',
+		)
+	);
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'mb_familia',
+			'hide_empty' => true,
+			'orderby'    => 'term_id',
+			'order'      => 'ASC',
+		)
+	);
+	$groups = array();
+	$placed = array();
+	if ( ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $term ) {
+			$items = array_values(
+				array_filter( $services, fn( $s ) => has_term( $term->term_id, 'mb_familia', $s ) && ! isset( $placed[ $s->ID ] ) )
+			);
+			foreach ( $items as $item ) {
+				$placed[ $item->ID ] = true;
+			}
+			if ( $items ) {
+				$groups[] = array(
+					'title' => $term->name,
+					'items' => $items,
+				);
+			}
+		}
+	}
+	$rest = array_values( array_filter( $services, fn( $s ) => ! isset( $placed[ $s->ID ] ) ) );
+	if ( $rest ) {
+		$groups[] = array(
+			'title' => $groups ? 'Otros servicios' : '',
+			'items' => $rest,
+		);
+	}
+	return $groups;
+}
 
 /* -------------------------------------------------------------------------
  * Equipo: campos.

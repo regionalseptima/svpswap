@@ -22,11 +22,9 @@ defined( 'ABSPATH' ) || exit;
 		<?php if ( has_custom_logo() ) : ?>
 			<div class="brand brand--logo"><?php the_custom_logo(); ?></div>
 		<?php else : ?>
-			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" translate="no">
-				<span class="brand__name"><?php echo esc_html( mb_brand_short() ); ?></span>
-				<?php if ( mb_get( 'brand_kind' ) ) : ?>
-					<span class="brand__kind"><?php echo esc_html( mb_get( 'brand_kind' ) ); ?></span>
-				<?php endif; ?>
+			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" translate="no" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) . ', ' . __( 'inicio', 'moreno-bech' ) ); ?>">
+				<span class="brand__mark" aria-hidden="true"><?php echo esc_html( mb_initials() ); ?></span>
+				<span class="brand__name"><?php bloginfo( 'name' ); ?></span>
 			</a>
 		<?php endif; ?>
 		<nav class="nav__links" aria-label="<?php esc_attr_e( 'Principal', 'moreno-bech' ); ?>">

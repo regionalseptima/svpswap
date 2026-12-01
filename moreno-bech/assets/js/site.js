@@ -32,14 +32,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---------- Where am I: mark the current section in the nav ---------- */
-  const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+  const navLinks = [...document.querySelectorAll('.nav__links a')].filter((a) => a.hash && a.pathname === location.pathname);
   if ('IntersectionObserver' in window) {
     const sectionIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           navLinks.forEach((a) => {
-            if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
+            if (a.hash === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
             else a.removeAttribute('aria-current');
           });
         });
@@ -79,36 +79,15 @@
     }
   });
 
-  /* ---------- Scroll reveal ----------
-     One entrance per group; siblings get short, non-uniform offsets. */
-  const reveals = [...document.querySelectorAll('.reveal')];
-  const offsets = [0, 60, 110, 150, 185, 215, 240];
-  const groups = new Map();
-  reveals.forEach((el) => {
-    const parent = el.parentElement;
-    const i = groups.get(parent) ?? 0;
-    groups.set(parent, i + 1);
-    el.style.setProperty('--delay', `${offsets[Math.min(i, offsets.length - 1)]}ms`);
-  });
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.setAttribute('data-in', '');
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.setAttribute('data-in', ''));
-  }
-
   /* ---------- Team bios ---------- */
-  const people = {
+  // WordPress prints the team as JSON; the static page falls back to this list.
+  const people = (() => {
+    try {
+      const el = document.getElementById('mb-people');
+      if (el) return JSON.parse(el.textContent);
+    } catch (err) { /* fall through */ }
+    return null;
+  })() || {
     moreno: {
       name: 'Cr. Roberto Gustavo Moreno',
       role: 'Socio fundador',
@@ -370,6 +349,7 @@
     };
     if (closing) { closing = false; sheet.setAttribute('data-open', ''); }
     e.currentTarget.setPointerCapture(e.pointerId);
+    panel.setAttribute('data-dragging', '');
   };
 
   const onMove = (e) => {
@@ -393,6 +373,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     const { history, active } = drag;
     drag = null;
+    panel.removeAttribute('data-dragging');
     if (!active) {
       // A tap, not a drag: settle wherever we were headed.
       if (panelSpring.value !== 0) panelSpring.to(0, { damping: 1, response: 0.4 });
@@ -448,6 +429,15 @@
     return ok;
   };
 
+  // Warn before leaving with an unsent message.
+  let dirty = false;
+  form.addEventListener('input', () => { dirty = fields.some((f) => f.value.trim() !== ''); });
+  window.addEventListener('beforeunload', (e) => {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
   fields.forEach((f) => {
     f.addEventListener('blur', () => { if (f.value) checkField(f); });
     // Once a field has been flagged, clear the error the moment it's fixed.
@@ -473,6 +463,14 @@
       return;
     }
     errorEl.textContent = '';
+    dirty = false;
+
+    // WordPress: post to the server.
+    if (form.hasAttribute('data-form-native')) {
+      swapLabel('Enviando…');
+      form.submit();
+      return;
+    }
 
     const data = Object.fromEntries(new FormData(form));
     const body = [

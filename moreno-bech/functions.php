@@ -55,7 +55,7 @@ add_action( 'after_setup_theme', 'mb_setup' );
 function mb_assets() {
 	wp_enqueue_style(
 		'mb-fonts',
-		'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap',
+		'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,500;0,700;1,700;1,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap',
 		array(),
 		null
 	);
@@ -83,7 +83,7 @@ function mb_favicon() {
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" href="%s" type="image/svg+xml" />' . "\n", esc_url( MB_URI . '/assets/img/favicon.svg' ) );
 	}
-	echo '<meta name="theme-color" content="#f2f4ef" />' . "\n";
+	echo '<meta name="theme-color" content="#ffffff" />' . "\n";
 }
 add_action( 'wp_head', 'mb_favicon', 5 );
 
@@ -106,7 +106,6 @@ function mb_fallback_links( $with_button = false ) {
 	$base  = is_front_page() ? '' : home_url( '/' );
 	$links = array(
 		'#servicios' => __( 'Servicios', 'moreno-bech' ),
-		'#estudio'   => __( 'El estudio', 'moreno-bech' ),
 		'#equipo'    => __( 'Equipo', 'moreno-bech' ),
 		'#contacto'  => __( 'Contacto', 'moreno-bech' ),
 	);
@@ -153,11 +152,15 @@ function mb_menu_links( $location, $with_button = false ) {
 }
 
 /**
- * Nombre del estudio sin la palabra "Estudio", para la marca.
+ * Iniciales para el monograma (sin la palabra "Estudio").
  */
-function mb_brand_short() {
-	$name = trim( preg_replace( '/^estudio\s+/i', '', get_bloginfo( 'name' ) ) );
-	return $name ? $name : get_bloginfo( 'name' );
+function mb_initials() {
+	$name  = trim( preg_replace( '/^estudio\s+/iu', '', get_bloginfo( 'name' ) ) );
+	$out   = '';
+	foreach ( array_slice( preg_split( '/\s+/u', $name ), 0, 2 ) as $w ) {
+		$out .= mb_substr( $w, 0, 1 );
+	}
+	return mb_strtoupper( $out ? $out : 'MB' );
 }
 
 /**

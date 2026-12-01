@@ -80,7 +80,14 @@
   });
 
   /* ---------- Team bios ---------- */
-  const people = {
+  // WordPress prints the team as JSON; the static page falls back to this list.
+  const people = (() => {
+    try {
+      const el = document.getElementById('mb-people');
+      if (el) return JSON.parse(el.textContent);
+    } catch (err) { /* fall through */ }
+    return null;
+  })() || {
     moreno: {
       name: 'Cr. Roberto Gustavo Moreno',
       role: 'Socio fundador',
@@ -456,6 +463,14 @@
       return;
     }
     errorEl.textContent = '';
+    dirty = false;
+
+    // WordPress: post to the server.
+    if (form.hasAttribute('data-form-native')) {
+      swapLabel('Enviando…');
+      form.submit();
+      return;
+    }
 
     const data = Object.fromEntries(new FormData(form));
     const body = [
@@ -467,7 +482,6 @@
       data.telefono ? `Teléfono: ${data.telefono}` : null,
     ].filter((line) => line !== null).join('\n');
 
-    dirty = false; // handing off to the mail client is not leaving with unsaved work
     swapLabel('Abriendo su correo…');
     window.location.href =
       `mailto:info@morenobech.com.ar?subject=${encodeURIComponent(data.asunto)}&body=${encodeURIComponent(body)}`;

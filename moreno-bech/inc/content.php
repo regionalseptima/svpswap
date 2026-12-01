@@ -15,7 +15,6 @@ defined( 'ABSPATH' ) || exit;
 function mb_defaults() {
 	return array(
 		'meta_description' => 'Estudio contable en Mar del Plata. Auditoría, impuestos, liquidación de haberes y asesoramiento económico y financiero para empresas.',
-		'brand_kind'       => 'Estudio contable',
 
 		'hero_title'       => 'Asistencia profesional en la gestión empresaria.',
 		'hero_lead'        => 'Auditoría, impuestos y asesoría contable para empresas industriales, comerciales y de servicios de Mar del Plata.',
@@ -26,22 +25,22 @@ function mb_defaults() {
 		'servicios_label'  => 'Servicios',
 		'servicios_intro'  => 'Experiencia, profesionalismo y atención personalizada para cada empresa.',
 
-		'estudio_label'    => 'El estudio',
-		'estudio_intro'    => 'Un equipo de profesionales capacitados, idóneos y responsables, con amplia experiencia en la gestión de empresas de la ciudad.',
-		'value1_title'     => 'Equipo',
-		'value1_text'      => 'Profesionales capacitados y con amplia experiencia en la gestión empresaria.',
-		'value2_title'     => 'Valores',
-		'value2_text'      => 'Seriedad, responsabilidad, compromiso, integridad y competencia profesional.',
-		'value3_title'     => 'Tecnología',
-		'value3_text'      => 'Las herramientas de software actuales, para responder de forma rápida y eficaz.',
-		'value4_title'     => 'Atención',
-		'value4_text'      => 'Un trato profesional y personal con cada cliente.',
-		'quote_text'       => '“Intenta no volverte un hombre de éxito, sino volverte un hombre de valor.”',
-		'quote_author'     => 'Albert Einstein',
-
 		'equipo_label'     => 'Equipo',
+		'equipo_intro'     => 'Un equipo de profesionales capacitados, idóneos y responsables, con amplia experiencia en la gestión de empresas de la ciudad.',
 		'equipo_group1'    => 'Socios fundadores',
 		'equipo_group2'    => 'Staff profesional',
+
+		'values_title'     => 'Cómo trabajamos',
+		'value1_title'     => 'Seriedad',
+		'value1_text'      => 'Responsabilidad, compromiso, integridad y competencia profesional.',
+		'value2_title'     => 'Experiencia',
+		'value2_text'      => 'Profesionales con amplia trayectoria en la gestión empresaria.',
+		'value3_title'     => 'Herramientas actuales',
+		'value3_text'      => 'Software al día para responder de forma rápida y eficaz.',
+		'value4_title'     => 'Trato personal',
+		'value4_text'      => 'Atención profesional y cercana con cada cliente.',
+		'quote_text'       => '“Intenta no volverte un hombre de éxito, sino volverte un hombre de valor.”',
+		'quote_author'     => 'Albert Einstein',
 
 		'contacto_label'   => 'Contacto',
 		'contacto_intro'   => 'Para algo urgente, llame o escriba por WhatsApp. Para todo lo demás, deje su consulta y le respondemos a la brevedad.',
@@ -49,13 +48,14 @@ function mb_defaults() {
 		'phone2'           => '+54 223 494-1113',
 		'whatsapp'         => '+54 9 223 436-9007',
 		'email'            => 'info@morenobech.com.ar',
-		'address'          => 'San Luis 3395, Mar del Plata, Buenos Aires',
+		'address'          => 'San Luis 3395, Mar del Plata',
 		'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=San+Luis+3395,+Mar+del+Plata',
+		'form_title'       => 'Dejar una consulta',
 
 		'form_send_email'  => '',
 		'form_recipient'   => 'info@morenobech.com.ar',
 
-		'footer_about'     => 'Estudio contable de Mar del Plata, especializado en auditoría, impuestos y asistencia contable para empresas.',
+		'footer_about'     => 'Estudio contable de Mar del Plata.',
 	);
 }
 
@@ -97,7 +97,6 @@ function mb_customize_register( $wp_customize ) {
 			'title'  => 'Inicio',
 			'fields' => array(
 				'meta_description' => array( 'Descripción para buscadores', 'textarea' ),
-				'brand_kind'       => array( 'Texto debajo del nombre', 'text' ),
 				'hero_title'       => array( 'Título', 'textarea' ),
 				'hero_lead'        => array( 'Bajada', 'textarea' ),
 				'hero_cta_call'    => array( 'Botón de llamada', 'text' ),
@@ -107,42 +106,42 @@ function mb_customize_register( $wp_customize ) {
 		),
 		'mb_servicios' => array(
 			'title'       => 'Servicios',
-			'description' => 'Los servicios se cargan en el menú Servicios del escritorio.',
+			'description' => 'Los servicios y sus familias se cargan en el menú Servicios del escritorio.',
 			'fields'      => array(
-				'servicios_label' => array( 'Nombre de la sección', 'text' ),
+				'servicios_label' => array( 'Título de la sección', 'text' ),
 				'servicios_intro' => array( 'Texto de apertura', 'textarea' ),
-			),
-		),
-		'mb_estudio'   => array(
-			'title'  => 'El estudio',
-			'fields' => array(
-				'estudio_label' => array( 'Nombre de la sección', 'text' ),
-				'estudio_intro' => array( 'Texto de apertura', 'textarea' ),
-				'value1_title'  => array( 'Punto 1 · título', 'text' ),
-				'value1_text'   => array( 'Punto 1 · texto', 'textarea' ),
-				'value2_title'  => array( 'Punto 2 · título', 'text' ),
-				'value2_text'   => array( 'Punto 2 · texto', 'textarea' ),
-				'value3_title'  => array( 'Punto 3 · título', 'text' ),
-				'value3_text'   => array( 'Punto 3 · texto', 'textarea' ),
-				'value4_title'  => array( 'Punto 4 · título', 'text' ),
-				'value4_text'   => array( 'Punto 4 · texto', 'textarea' ),
-				'quote_text'    => array( 'Cita (vacía para ocultarla)', 'textarea' ),
-				'quote_author'  => array( 'Autor de la cita', 'text' ),
 			),
 		),
 		'mb_equipo'    => array(
 			'title'       => 'Equipo',
-			'description' => 'Las personas se cargan en el menú Equipo del escritorio.',
+			'description' => 'Las personas se cargan en el menú Equipo del escritorio. En los socios se muestran los tres primeros ítems de la trayectoria.',
 			'fields'      => array(
-				'equipo_label'  => array( 'Nombre de la sección', 'text' ),
-				'equipo_group1' => array( 'Nombre del grupo 1', 'text' ),
-				'equipo_group2' => array( 'Nombre del grupo 2', 'text' ),
+				'equipo_label'  => array( 'Título de la sección', 'text' ),
+				'equipo_intro'  => array( 'Texto de apertura', 'textarea' ),
+				'equipo_group1' => array( 'Nombre del grupo 1 (socios)', 'text' ),
+				'equipo_group2' => array( 'Nombre del grupo 2 (staff)', 'text' ),
+			),
+		),
+		'mb_valores'   => array(
+			'title'  => 'Cómo trabajamos',
+			'fields' => array(
+				'values_title' => array( 'Título de la franja', 'text' ),
+				'value1_title' => array( 'Punto 1 · título', 'text' ),
+				'value1_text'  => array( 'Punto 1 · texto', 'textarea' ),
+				'value2_title' => array( 'Punto 2 · título', 'text' ),
+				'value2_text'  => array( 'Punto 2 · texto', 'textarea' ),
+				'value3_title' => array( 'Punto 3 · título', 'text' ),
+				'value3_text'  => array( 'Punto 3 · texto', 'textarea' ),
+				'value4_title' => array( 'Punto 4 · título', 'text' ),
+				'value4_text'  => array( 'Punto 4 · texto', 'textarea' ),
+				'quote_text'   => array( 'Cita (vacía para ocultarla)', 'textarea' ),
+				'quote_author' => array( 'Autor de la cita', 'text' ),
 			),
 		),
 		'mb_contacto'  => array(
 			'title'  => 'Contacto',
 			'fields' => array(
-				'contacto_label' => array( 'Nombre de la sección', 'text' ),
+				'contacto_label' => array( 'Título de la sección', 'text' ),
 				'contacto_intro' => array( 'Texto de apertura', 'textarea' ),
 				'phone1'         => array( 'Teléfono principal (también en la barra)', 'text' ),
 				'phone2'         => array( 'Teléfono 2 (opcional)', 'text' ),
@@ -150,10 +149,11 @@ function mb_customize_register( $wp_customize ) {
 				'email'          => array( 'E-mail visible', 'email' ),
 				'address'        => array( 'Dirección', 'text' ),
 				'maps_url'       => array( 'Enlace a Google Maps', 'url' ),
+				'form_title'     => array( 'Título del formulario', 'text' ),
 			),
 		),
 		'mb_form'      => array(
-			'title'       => 'Formulario de contacto',
+			'title'       => 'Envío de consultas',
 			'description' => 'Todas las consultas se guardan en Consultas, en el escritorio. El envío por correo está apagado hasta que lo active acá.',
 			'fields'      => array(
 				'form_send_email' => array( 'Enviar cada consulta por correo', 'checkbox' ),
