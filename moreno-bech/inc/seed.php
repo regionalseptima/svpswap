@@ -16,13 +16,13 @@ defined( 'ABSPATH' ) || exit;
 function mb_seed_data() {
 	return array(
 		'servicios' => array(
-			array( 'Auditoría', 'Auditoría de estados contables y confección de balances.', 'Contabilidad y auditoría' ),
-			array( 'Organización administrativa', 'Diseño y organización del circuito administrativo contable.', 'Contabilidad y auditoría' ),
-			array( 'Impuestos', 'Asesoramiento y liquidación de impuestos nacionales, provinciales y municipales.', 'Impuestos y haberes' ),
-			array( 'Haberes', 'Asesoramiento y liquidación de haberes del personal.', 'Impuestos y haberes' ),
-			array( 'Economía y finanzas', 'Análisis y asesoramiento económico y financiero de empresas.', 'Análisis y gestión' ),
-			array( 'Proyectos de inversión', 'Evaluación y análisis de proyectos de inversión.', 'Análisis y gestión' ),
-			array( 'Costos', 'Análisis de costos, con especialización en costos industriales.', 'Análisis y gestión' ),
+			array( 'Auditoría', 'Auditoría de estados contables y confección de balances.', 'Necesita un balance con informe de auditoría.' ),
+			array( 'Impuestos', 'Asesoramiento y liquidación de impuestos en los tres niveles.', 'Tiene que liquidar impuestos nacionales, provinciales o municipales.' ),
+			array( 'Haberes', 'Asesoramiento y liquidación de haberes.', 'Tiene personal y quiere los sueldos y las cargas sociales al día.' ),
+			array( 'Costos', 'Análisis de costos, con especialización en costos industriales.', 'Quiere saber cuánto le cuesta producir lo que vende.' ),
+			array( 'Proyectos de inversión', 'Evaluación económica y financiera del proyecto.', 'Evalúa una inversión y necesita saber si conviene.' ),
+			array( 'Economía y finanzas', 'Análisis y asesoramiento económico y financiero.', 'Necesita entender la situación económica y financiera de la empresa.' ),
+			array( 'Organización administrativa', 'Diseño y organización administrativo contable.', 'La administración creció y hay que ordenar el circuito.' ),
 		),
 		'equipo'    => array(
 			array(
@@ -31,6 +31,7 @@ function mb_seed_data() {
 				'cargo'       => 'Socio fundador',
 				'resumen'     => 'Contador Público, UNMdP',
 				'email'       => 'gmoreno@morenobech.com.ar',
+				'credenciales' => "Contador Público, UNMdP, 1976\nEspecialista en Sindicatura Concursal\nProfesor de Análisis Económico y Financiero de la Empresa, UNMdP, 1976–1991",
 				'foto'        => 'morenogustavo.jpg',
 				'trayectoria' => "Contador Público, Facultad de Ciencias Económicas, Universidad Nacional de Mar del Plata (1976).\nEspecialista en Sindicatura Concursal, Universidad Nacional de Mar del Plata (1989).\nProfesor Adjunto de la cátedra “Análisis Económico y Financiero de la Empresa”, UNMdP (1976–1991).\nAuditoría interna en el Banco Nacional de Desarrollo, sucursal Mar del Plata (1973/1974).\nProfesor disertante de los cursos “Estados Contables en Moneda Constante”, CPCE Gral. Pueyrredón (1984/85).\nAsesor independiente de empresas industriales, comerciales y de servicios de Mar del Plata.\nAsesor impositivo y auditor de estados contables.",
 			),
@@ -40,6 +41,7 @@ function mb_seed_data() {
 				'cargo'       => 'Socio fundador',
 				'resumen'     => 'Contador Público, UBA',
 				'email'       => 'ejbech@morenobech.com.ar',
+				'credenciales' => "Contador Público, UBA, 1980\nGerente de Administración en industrias de la ciudad\nCostos industriales y proyectos de inversión",
 				'foto'        => 'enriquebech.jpg',
 				'trayectoria' => "Contador Público, Facultad de Ciencias Económicas, Universidad de Buenos Aires (1980).\nGerente de Administración en diferentes industrias del medio.\nAsesor independiente de empresas industriales, comerciales y de servicios de Mar del Plata.\nÁreas de especialización:\n- Planificación administrativa y financiera.\n- Costos industriales.\n- Gerenciamiento de proyectos de inversión.\n- Recursos humanos en sus aspectos organizativos, legales e impositivos.\n- Acompañamiento en la gestión de nuevos emprendimientos.\n- Asesoría impositiva y auditoría de estados contables.",
 			),
@@ -132,10 +134,6 @@ function mb_seed_content() {
 	$has_services = get_posts( array( 'post_type' => 'mb_servicio', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
 	if ( ! $has_services ) {
 		foreach ( $data['servicios'] as $i => $s ) {
-			$term = term_exists( $s[2], 'mb_familia' );
-			if ( ! $term ) {
-				$term = wp_insert_term( $s[2], 'mb_familia' );
-			}
 			$service_id = wp_insert_post(
 				array(
 					'post_type'    => 'mb_servicio',
@@ -145,8 +143,8 @@ function mb_seed_content() {
 					'menu_order'   => $i + 1,
 				)
 			);
-			if ( $service_id && ! is_wp_error( $service_id ) && ! is_wp_error( $term ) ) {
-				wp_set_object_terms( $service_id, (int) $term['term_id'], 'mb_familia' );
+			if ( $service_id && ! is_wp_error( $service_id ) ) {
+				update_post_meta( $service_id, '_mb_pregunta', $s[2] );
 			}
 		}
 	}
@@ -170,6 +168,7 @@ function mb_seed_content() {
 			update_post_meta( $id, '_mb_resumen', $p['resumen'] );
 			update_post_meta( $id, '_mb_email', $p['email'] );
 			update_post_meta( $id, '_mb_trayectoria', $p['trayectoria'] );
+			update_post_meta( $id, '_mb_credenciales', $p['credenciales'] ?? '' );
 			$photo = mb_seed_import_image( $p['foto'], $id, $p['nombre'] );
 			if ( $photo ) {
 				set_post_thumbnail( $id, $photo );

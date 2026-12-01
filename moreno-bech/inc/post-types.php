@@ -72,77 +72,52 @@ function mb_register_post_types() {
 		)
 	);
 
-	register_taxonomy(
-		'mb_familia',
-		'mb_servicio',
-		array(
-			'labels'            => array(
-				'name'          => 'Familias',
-				'singular_name' => 'Familia',
-				'add_new_item'  => 'Agregar familia',
-				'edit_item'     => 'Editar familia',
-				'all_items'     => 'Todas las familias',
-			),
-			'description'       => 'Agrupa los servicios en la portada. Se muestran en el orden en que se crearon.',
-			'public'            => false,
-			'show_ui'           => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'hierarchical'      => true,
-		)
-	);
 }
 add_action( 'init', 'mb_register_post_types' );
 
+/* -------------------------------------------------------------------------
+ * Servicios: la situación del cliente.
+ * ---------------------------------------------------------------------- */
+
 /**
- * Servicios agrupados por familia, en orden.
- *
- * @return array<int,array{title:string,items:WP_Post[]}>
+ * Caja de campos del servicio.
  */
-function mb_service_groups() {
-	$services = get_posts(
-		array(
-			'post_type'   => 'mb_servicio',
-			'numberposts' => -1,
-			'orderby'     => 'menu_order title',
-			'order'       => 'ASC',
-		)
-	);
-	$terms = get_terms(
-		array(
-			'taxonomy'   => 'mb_familia',
-			'hide_empty' => true,
-			'orderby'    => 'term_id',
-			'order'      => 'ASC',
-		)
-	);
-	$groups = array();
-	$placed = array();
-	if ( ! is_wp_error( $terms ) ) {
-		foreach ( $terms as $term ) {
-			$items = array_values(
-				array_filter( $services, fn( $s ) => has_term( $term->term_id, 'mb_familia', $s ) && ! isset( $placed[ $s->ID ] ) )
-			);
-			foreach ( $items as $item ) {
-				$placed[ $item->ID ] = true;
-			}
-			if ( $items ) {
-				$groups[] = array(
-					'title' => $term->name,
-					'items' => $items,
-				);
-			}
-		}
-	}
-	$rest = array_values( array_filter( $services, fn( $s ) => ! isset( $placed[ $s->ID ] ) ) );
-	if ( $rest ) {
-		$groups[] = array(
-			'title' => $groups ? 'Otros servicios' : '',
-			'items' => $rest,
-		);
-	}
-	return $groups;
+function mb_service_meta_box() {
+	add_meta_box( 'mb_service', 'Situación del cliente', 'mb_service_meta_box_html', 'mb_servicio', 'normal', 'high' );
 }
+add_action( 'add_meta_boxes', 'mb_service_meta_box' );
+
+/**
+ * HTML de la caja.
+ *
+ * @param WP_Post $post Entrada.
+ */
+function mb_service_meta_box_html( $post ) {
+	wp_nonce_field( 'mb_service_save', 'mb_service_nonce' );
+	?>
+	<p>
+		<label for="mb_pregunta"><strong>Cuándo consultar</strong> <span class="description">(la frase grande de la izquierda, por ejemplo “Necesita un balance con informe de auditoría.”)</span></label><br />
+		<input type="text" class="widefat" id="mb_pregunta" name="mb_pregunta" value="<?php echo esc_attr( get_post_meta( $post->ID, '_mb_pregunta', true ) ); ?>" />
+	</p>
+	<p class="description">La descripción breve del servicio va en el campo “Extracto”. El orden se define con “Orden”, en Atributos.</p>
+	<?php
+}
+
+/**
+ * Guardado.
+ *
+ * @param int $post_id ID.
+ */
+function mb_service_save( $post_id ) {
+	if ( ! isset( $_POST['mb_service_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['mb_service_nonce'] ) ), 'mb_service_save' ) ) {
+		return;
+	}
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	update_post_meta( $post_id, '_mb_pregunta', sanitize_text_field( wp_unslash( $_POST['mb_pregunta'] ?? '' ) ) );
+}
+add_action( 'save_post_mb_servicio', 'mb_service_save' );
 
 /* -------------------------------------------------------------------------
  * Equipo: campos.
@@ -160,6 +135,8 @@ function mb_member( $post_id ) {
 		'cargo'       => (string) get_post_meta( $post_id, '_mb_cargo', true ),
 		'resumen'     => (string) get_post_meta( $post_id, '_mb_resumen', true ),
 		'email'       => (string) get_post_meta( $post_id, '_mb_email', true ),
+		'matricula'   => (string) get_post_meta( $post_id, '_mb_matricula', true ),
+		'credenciales' => (string) get_post_meta( $post_id, '_mb_credenciales', true ),
 		'trayectoria' => (string) get_post_meta( $post_id, '_mb_trayectoria', true ),
 	);
 }
@@ -226,6 +203,14 @@ function mb_member_meta_box_html( $post ) {
 		<input type="text" class="widefat" id="mb_resumen" name="mb_resumen" value="<?php echo esc_attr( $m['resumen'] ); ?>" />
 	</p>
 	<p>
+		<label for="mb_matricula"><strong>Matrícula</strong> <span class="description">(opcional, por ejemplo “CPCEPBA T.º 000 F.º 000”; se muestra junto al cargo)</span></label><br />
+		<input type="text" class="widefat" id="mb_matricula" name="mb_matricula" value="<?php echo esc_attr( $m['matricula'] ); ?>" />
+	</p>
+	<p>
+		<label for="mb_credenciales"><strong>Credenciales para el inicio</strong> <span class="description">(solo socios; hasta 3 líneas cortas)</span></label><br />
+		<textarea class="widefat" rows="3" id="mb_credenciales" name="mb_credenciales"><?php echo esc_textarea( $m['credenciales'] ); ?></textarea>
+	</p>
+	<p>
 		<label for="mb_email"><strong>E-mail</strong></label><br />
 		<input type="email" class="widefat" id="mb_email" name="mb_email" value="<?php echo esc_attr( $m['email'] ); ?>" />
 	</p>
@@ -257,6 +242,8 @@ function mb_member_save( $post_id ) {
 	update_post_meta( $post_id, '_mb_cargo', sanitize_text_field( wp_unslash( $_POST['mb_cargo'] ?? '' ) ) );
 	update_post_meta( $post_id, '_mb_resumen', sanitize_text_field( wp_unslash( $_POST['mb_resumen'] ?? '' ) ) );
 	update_post_meta( $post_id, '_mb_email', sanitize_email( wp_unslash( $_POST['mb_email'] ?? '' ) ) );
+	update_post_meta( $post_id, '_mb_matricula', sanitize_text_field( wp_unslash( $_POST['mb_matricula'] ?? '' ) ) );
+	update_post_meta( $post_id, '_mb_credenciales', sanitize_textarea_field( wp_unslash( $_POST['mb_credenciales'] ?? '' ) ) );
 	update_post_meta( $post_id, '_mb_trayectoria', sanitize_textarea_field( wp_unslash( $_POST['mb_trayectoria'] ?? '' ) ) );
 }
 add_action( 'save_post_mb_integrante', 'mb_member_save' );

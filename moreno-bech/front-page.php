@@ -9,7 +9,14 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-$mb_groups = mb_service_groups();
+$mb_services = get_posts(
+	array(
+		'post_type'   => 'mb_servicio',
+		'numberposts' => -1,
+		'orderby'     => 'menu_order title',
+		'order'       => 'ASC',
+	)
+);
 
 $mb_equipo = get_posts(
 	array(
@@ -32,7 +39,7 @@ foreach ( $mb_equipo as $mb_person ) {
 	}
 	$mb_people[ (string) $mb_person->ID ] = array(
 		'name'  => get_the_title( $mb_person ),
-		'role'  => $mb_m['cargo'],
+		'role'  => implode( ', ', array_filter( array( $mb_m['cargo'], $mb_m['matricula'] ) ) ),
 		'photo' => (string) get_the_post_thumbnail_url( $mb_person, 'large' ),
 		'email' => $mb_m['email'],
 		'items' => mb_parse_trayectoria( $mb_m['trayectoria'] ),
@@ -51,61 +58,81 @@ $mb_initial = static function ( $post ) {
 
 <main id="main">
 	<section class="hero" id="top" aria-labelledby="hero-title">
-		<span class="hero__mark" aria-hidden="true"><?php echo esc_html( mb_initials() ); ?></span>
 		<div class="wrap hero__inner">
-			<h1 id="hero-title" class="hero__title"><?php echo esc_html( mb_get( 'hero_title' ) ); ?></h1>
-			<?php if ( mb_get( 'hero_lead' ) ) : ?>
-				<p class="hero__lead"><?php echo esc_html( mb_get( 'hero_lead' ) ); ?></p>
-			<?php endif; ?>
-			<div class="hero__actions">
-				<?php if ( mb_get( 'phone1' ) ) : ?>
-					<a class="btn btn--light" href="<?php echo esc_url( mb_tel( mb_get( 'phone1' ) ) ); ?>"><?php echo esc_html( mb_get( 'hero_cta_call' ) ); ?></a>
+			<div class="hero__copy">
+				<h1 id="hero-title" class="hero__title"><?php echo esc_html( mb_get( 'hero_title' ) ); ?></h1>
+				<?php if ( mb_get( 'hero_lead' ) ) : ?>
+					<p class="hero__lead"><?php echo esc_html( mb_get( 'hero_lead' ) ); ?></p>
 				<?php endif; ?>
-				<?php if ( mb_get( 'whatsapp' ) ) : ?>
-					<a class="btn btn--outline" href="<?php echo esc_url( 'https://wa.me/' . mb_digits( mb_get( 'whatsapp' ) ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( mb_get( 'hero_cta_wa' ) ); ?></a>
+				<div class="hero__actions">
+					<?php if ( mb_get( 'phone1' ) ) : ?>
+						<a class="btn btn--light" href="<?php echo esc_url( mb_tel( mb_get( 'phone1' ) ) ); ?>"><?php echo esc_html( mb_get( 'hero_cta_call' ) ); ?></a>
+					<?php endif; ?>
+					<?php if ( mb_get( 'whatsapp' ) ) : ?>
+						<a class="btn btn--outline" href="<?php echo esc_url( 'https://wa.me/' . mb_digits( mb_get( 'whatsapp' ) ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( mb_get( 'hero_cta_wa' ) ); ?></a>
+					<?php endif; ?>
+				</div>
+				<?php if ( mb_get( 'hero_where' ) ) : ?>
+					<p class="hero__where"><?php echo esc_html( mb_get( 'hero_where' ) ); ?></p>
 				<?php endif; ?>
 			</div>
-			<?php if ( mb_get( 'hero_where' ) ) : ?>
-				<p class="hero__where"><?php echo esc_html( mb_get( 'hero_where' ) ); ?></p>
+
+			<?php
+			$mb_cred = array();
+			foreach ( $mb_founders as $mb_person ) {
+				$mb_m     = mb_member( $mb_person->ID );
+				$mb_lines = array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $mb_m['credenciales'] ) ) );
+				if ( ! $mb_lines ) {
+					$mb_lines = array_slice( array_values( array_filter( mb_parse_trayectoria( $mb_m['trayectoria'] ), 'is_string' ) ), 0, 3 );
+				}
+				if ( $mb_m['matricula'] ) {
+					$mb_lines[] = $mb_m['matricula'];
+				}
+				$mb_cred[] = array(
+					'name'  => get_the_title( $mb_person ),
+					'lines' => $mb_lines,
+				);
+			}
+			?>
+			<?php if ( $mb_cred ) : ?>
+				<dl class="credentials" aria-label="<?php echo esc_attr( mb_get( 'equipo_group1' ) ); ?>">
+					<?php foreach ( $mb_cred as $mb_c ) : ?>
+						<div class="credential">
+							<dt><?php echo esc_html( $mb_c['name'] ); ?></dt>
+							<?php foreach ( $mb_c['lines'] as $mb_line ) : ?>
+								<dd><?php echo esc_html( $mb_line ); ?></dd>
+							<?php endforeach; ?>
+						</div>
+					<?php endforeach; ?>
+				</dl>
 			<?php endif; ?>
 		</div>
 	</section>
 
-	<?php if ( $mb_groups ) : ?>
+	<?php if ( $mb_services ) : ?>
 	<section class="section" id="servicios" aria-labelledby="servicios-title">
 		<div class="wrap">
-			<header class="section__head">
-				<h2 id="servicios-title" class="section__title"><?php echo esc_html( mb_get( 'servicios_label' ) ); ?></h2>
-				<?php if ( mb_get( 'servicios_intro' ) ) : ?>
-					<p class="section__lead"><?php echo esc_html( mb_get( 'servicios_intro' ) ); ?></p>
-				<?php endif; ?>
-			</header>
-
-			<div class="services">
-				<?php foreach ( $mb_groups as $mb_group ) : ?>
-					<div class="service-group">
-						<?php if ( $mb_group['title'] ) : ?>
-							<h3 class="service-group__title"><?php echo esc_html( $mb_group['title'] ); ?></h3>
-						<?php endif; ?>
-						<dl class="service-group__list">
-							<?php foreach ( $mb_group['items'] as $mb_service ) : ?>
-								<div>
-									<dt><?php echo esc_html( get_the_title( $mb_service ) ); ?></dt>
-									<?php if ( $mb_service->post_excerpt ) : ?>
-										<dd><?php echo esc_html( $mb_service->post_excerpt ); ?></dd>
-									<?php endif; ?>
-								</div>
-							<?php endforeach; ?>
-						</dl>
-					</div>
+			<h2 id="servicios-title" class="section__title"><?php echo esc_html( mb_get( 'servicios_label' ) ); ?></h2>
+			<ul class="needs">
+				<?php foreach ( $mb_services as $mb_service ) : ?>
+					<?php $mb_ask = get_post_meta( $mb_service->ID, '_mb_pregunta', true ); ?>
+					<li class="need">
+						<p class="need__ask"><?php echo esc_html( $mb_ask ? $mb_ask : get_the_title( $mb_service ) ); ?></p>
+						<div class="need__answer">
+							<h3><?php echo esc_html( get_the_title( $mb_service ) ); ?></h3>
+							<?php if ( $mb_service->post_excerpt ) : ?>
+								<p><?php echo esc_html( $mb_service->post_excerpt ); ?></p>
+							<?php endif; ?>
+						</div>
+					</li>
 				<?php endforeach; ?>
-			</div>
+			</ul>
 		</div>
 	</section>
 	<?php endif; ?>
 
 	<?php if ( $mb_equipo ) : ?>
-	<section class="section<?php echo $mb_groups ? ' section--team' : ''; ?>" id="equipo" aria-labelledby="equipo-title">
+	<section class="section" id="equipo" aria-labelledby="equipo-title">
 		<div class="wrap">
 			<header class="section__head">
 				<h2 id="equipo-title" class="section__title"><?php echo esc_html( mb_get( 'equipo_label' ) ); ?></h2>
@@ -118,11 +145,7 @@ $mb_initial = static function ( $post ) {
 				<h3 class="sr-only"><?php echo esc_html( mb_get( 'equipo_group1' ) ); ?></h3>
 				<div class="founders">
 					<?php foreach ( $mb_founders as $mb_person ) : ?>
-						<?php
-						$mb_m     = mb_member( $mb_person->ID );
-						$mb_items = mb_parse_trayectoria( $mb_m['trayectoria'] );
-						$mb_facts = array_slice( array_values( array_filter( $mb_items, 'is_string' ) ), 0, 3 );
-						?>
+						<?php $mb_m = mb_member( $mb_person->ID ); ?>
 						<article class="founder">
 							<?php if ( has_post_thumbnail( $mb_person ) ) : ?>
 								<?php
@@ -142,17 +165,11 @@ $mb_initial = static function ( $post ) {
 							<?php endif; ?>
 							<div class="founder__text">
 								<h4 class="founder__name"><?php echo esc_html( get_the_title( $mb_person ) ); ?></h4>
-								<?php if ( $mb_m['cargo'] ) : ?>
-									<p class="founder__role"><?php echo esc_html( $mb_m['cargo'] ); ?></p>
+								<?php $mb_role = implode( ', ', array_filter( array( $mb_m['cargo'], $mb_m['matricula'] ) ) ); ?>
+								<?php if ( $mb_role ) : ?>
+									<p class="founder__role"><?php echo esc_html( $mb_role ); ?></p>
 								<?php endif; ?>
-								<?php if ( $mb_facts ) : ?>
-									<ul class="founder__facts">
-										<?php foreach ( $mb_facts as $mb_fact ) : ?>
-											<li><?php echo esc_html( $mb_fact ); ?></li>
-										<?php endforeach; ?>
-									</ul>
-								<?php endif; ?>
-								<?php if ( count( $mb_items ) > count( $mb_facts ) || $mb_m['email'] ) : ?>
+								<?php if ( $mb_m['trayectoria'] || $mb_m['email'] ) : ?>
 									<button class="link-button" type="button" data-person="<?php echo esc_attr( $mb_person->ID ); ?>"><?php esc_html_e( 'Trayectoria completa', 'moreno-bech' ); ?></button>
 								<?php endif; ?>
 							</div>
@@ -197,30 +214,6 @@ $mb_initial = static function ( $post ) {
 	</section>
 	<script type="application/json" id="mb-people"><?php echo wp_json_encode( $mb_people, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 	<?php endif; ?>
-
-	<section class="values-band" aria-labelledby="valores-title">
-		<div class="wrap values-band__inner">
-			<h2 id="valores-title" class="values-band__title"><?php echo esc_html( mb_get( 'values_title' ) ); ?></h2>
-			<dl class="values">
-				<?php for ( $mb_i = 1; $mb_i <= 4; $mb_i++ ) : ?>
-					<?php if ( mb_get( "value{$mb_i}_title" ) ) : ?>
-						<div>
-							<dt><?php echo esc_html( mb_get( "value{$mb_i}_title" ) ); ?></dt>
-							<dd><?php echo esc_html( mb_get( "value{$mb_i}_text" ) ); ?></dd>
-						</div>
-					<?php endif; ?>
-				<?php endfor; ?>
-			</dl>
-			<?php if ( mb_get( 'quote_text' ) ) : ?>
-				<blockquote class="quote">
-					<p><?php echo esc_html( mb_get( 'quote_text' ) ); ?></p>
-					<?php if ( mb_get( 'quote_author' ) ) : ?>
-						<cite><?php echo esc_html( mb_get( 'quote_author' ) ); ?></cite>
-					<?php endif; ?>
-				</blockquote>
-			<?php endif; ?>
-		</div>
-	</section>
 
 	<section class="contact" id="contacto" aria-labelledby="contacto-title">
 		<div class="wrap contact__inner">

@@ -1,9 +1,9 @@
 /* ==========================================================================
    Estudio Moreno Bech
-   Dirección: el azul del logo como superficie y la cursiva del monograma
-   "MB" como voz tipográfica. Una sola pieza audaz (el inicio con el
-   monograma gigante); el resto blanco y sobrio.
-   Tipografía: Schibsted Grotesk (títulos, cursiva) + Source Serif 4 (texto).
+   Dirección: el azul del logo como superficie; títulos y texto en serif,
+   como el logo; la grotesca solo para interfaz (botones, etiquetas, menú).
+   El inicio muestra una promesa propia y las credenciales de los socios
+   en lugar de decoración.
    Movimiento: solo lo que responde a una acción. Curvas propias,
    transform/opacity, salidas más rápidas que entradas.
    ========================================================================== */
@@ -105,12 +105,12 @@ ul, ol { padding: 0; list-style: none; }
 /* ---------- Type roles ---------- */
 
 .section__title {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-family: var(--text);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--azul-noche);
   text-wrap: balance;
 }
 
@@ -326,8 +326,8 @@ ul, ol { padding: 0; list-style: none; }
 }
 .mobile-menu a {
   padding: 0.875rem 0;
-  font: italic 800 1.625rem/1.2 var(--display);
-  letter-spacing: -0.02em;
+  font: 600 1.625rem/1.2 var(--text);
+  letter-spacing: -0.015em;
   color: var(--azul-noche);
   text-decoration: none;
   border-bottom: 1px solid var(--linea);
@@ -342,7 +342,7 @@ ul, ol { padding: 0; list-style: none; }
   .nav__toggle, .mobile-menu { display: none; }
 }
 
-/* ---------- Hero: brand blue field + giant monogram ---------- */
+/* ---------- Hero: brand blue field, promise and credentials ---------- */
 
 .hero {
   --focus: var(--blanco);
@@ -353,29 +353,40 @@ ul, ol { padding: 0; list-style: none; }
   isolation: isolate;
 }
 
-/* The logo's serif MB, at architectural scale, cropped by the edge. */
-.hero__mark {
-  position: absolute;
-  z-index: -1;
-  right: -0.04em;
-  bottom: -0.16em;
-  font: 600 clamp(16rem, 46vw, 40rem)/0.8 var(--text);
-  letter-spacing: -0.06em;
-  color: var(--azul-marca);
-  user-select: none;
-  pointer-events: none;
-}
-
 .hero__inner {
-  padding-top: clamp(4rem, 10vw, 8rem);
-  padding-bottom: clamp(4rem, 9vw, 7rem);
+  display: grid;
+  gap: 3rem;
+  padding-top: clamp(3.5rem, 8vw, 6.5rem);
+  padding-bottom: clamp(3.5rem, 8vw, 6rem);
+}
+@media (min-width: 980px) {
+  .hero__inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: end; }
 }
 
 .hero__title {
-  max-width: 14ch;
-  font: italic 800 clamp(2.75rem, 7.6vw, 5.5rem)/0.98 var(--display);
-  letter-spacing: -0.035em;
+  max-width: 18ch;
+  font: 600 clamp(2.375rem, 5.6vw, 4.25rem)/1.05 var(--text);
+  letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+/* Proof instead of decoration: the founders' credentials, on a darker
+   layer of the same blue. */
+.credentials {
+  display: grid;
+  gap: 0;
+  border-radius: var(--r-panel);
+  background: rgba(1, 5, 82, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.credential { padding: 1.25rem 1.5rem; }
+.credential + .credential { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.credential dt { font: 700 1rem/1.3 var(--display); }
+.credential dd {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--blanco);
 }
 
 .hero__lead {
@@ -403,10 +414,8 @@ ul, ol { padding: 0; list-style: none; }
 /* One short load moment: the hero copy settles in. Nothing else animates
    on its own. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__inner > * { animation: settle 500ms var(--ease-out) both; }
-  .hero__inner > :nth-child(2) { animation-delay: 60ms; }
-  .hero__inner > :nth-child(3) { animation-delay: 110ms; }
-  .hero__inner > :nth-child(4) { animation-delay: 150ms; }
+  .hero__copy, .credentials { animation: settle 500ms var(--ease-out) both; }
+  .credentials { animation-delay: 90ms; }
 }
 @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
 
@@ -415,39 +424,44 @@ ul, ol { padding: 0; list-style: none; }
 .section { padding-block: var(--section); }
 .section__head { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 
-/* Services: three real families. */
-.services {
+/* Services, told from the company's need. */
+.needs {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--linea);
+}
+.need {
   display: grid;
-  gap: 2.5rem;
-}
-@media (min-width: 860px) {
-  .services { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
-}
-
-.service-group__title {
-  padding-bottom: 0.875rem;
-  border-bottom: 2px solid var(--azul-marca);
-  font: 700 1.1875rem/1.25 var(--display);
-  letter-spacing: -0.01em;
-  color: var(--azul-noche);
-}
-.service-group__list { display: grid; }
-.service-group__list > div {
-  padding-block: 1.125rem;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
   border-bottom: 1px solid var(--linea);
 }
-.service-group__list dt {
-  font: 700 1.0625rem/1.3 var(--display);
+@media (min-width: 820px) {
+  .need { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; align-items: baseline; }
+}
+.need__ask {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.35;
   color: var(--tinta);
+  text-wrap: pretty;
 }
-.service-group__list dd {
-  margin-top: 0.25rem;
-  font-size: 1rem;
-  color: var(--piedra);
+.need__answer h3 {
+  font: 700 1rem/1.3 var(--display);
+  color: var(--azul-noche);
 }
+.need__answer h3::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  background: var(--azul-marca);
+  vertical-align: 0.1em;
+}
+.need__answer p { margin-top: 0.125rem; font-size: 1rem; color: var(--piedra); }
 
 /* Team */
-.section--team { padding-top: 0; }
+
 
 .founders {
   display: grid;
@@ -466,8 +480,8 @@ ul, ol { padding: 0; list-style: none; }
 }
 .founder__text { margin-top: 1.25rem; max-width: 36rem; }
 .founder__name {
-  font: italic 800 clamp(1.5rem, 2.4vw, 1.875rem)/1.1 var(--display);
-  letter-spacing: -0.02em;
+  font: 600 clamp(1.5rem, 2.4vw, 1.875rem)/1.15 var(--text);
+  letter-spacing: -0.015em;
   color: var(--azul-noche);
   text-wrap: balance;
 }
@@ -563,50 +577,8 @@ ul, ol { padding: 0; list-style: none; }
   aspect-ratio: 1;
   border-radius: var(--r-panel);
   background: var(--celeste);
-  font: italic 800 3rem/1 var(--display);
+  font: 600 3rem/1 var(--text);
   color: var(--azul-marca);
-}
-
-/* ---------- Values band ---------- */
-
-.values-band {
-  background: var(--celeste);
-  padding-block: var(--section);
-}
-.values-band__inner { display: grid; gap: 2.5rem; }
-@media (min-width: 900px) {
-  .values-band__inner { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; }
-  .quote { grid-column: 2; }
-}
-.values-band__title {
-  font: italic 800 clamp(1.875rem, 3.4vw, 2.5rem)/1.05 var(--display);
-  letter-spacing: -0.025em;
-  color: var(--azul-noche);
-}
-.values {
-  display: grid;
-  gap: 1.75rem 2.5rem;
-}
-@media (min-width: 600px) { .values { grid-template-columns: 1fr 1fr; } }
-.values dt { font: 700 1.0625rem/1.3 var(--display); color: var(--azul-noche); }
-.values dd { margin-top: 0.25rem; color: var(--tinta); max-width: 38ch; }
-
-.quote {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--celeste-2);
-}
-.quote p {
-  font-size: clamp(1.1875rem, 1.7vw, 1.375rem);
-  font-style: italic;
-  line-height: 1.45;
-  max-width: 44ch;
-}
-.quote cite {
-  display: block;
-  margin-top: 0.5rem;
-  font: 500 0.9375rem/1.4 var(--display);
-  font-style: normal;
-  color: #4a5664; /* 5.2:1 on celeste */
 }
 
 /* ---------- Contact band ---------- */
@@ -617,6 +589,7 @@ ul, ol { padding: 0; list-style: none; }
   color: var(--blanco);
   padding-block: var(--section);
 }
+.contact .section__title { color: var(--blanco); }
 .contact .section__lead { color: rgba(255, 255, 255, 0.82); }
 .contact__inner { display: grid; gap: 3rem; }
 @media (min-width: 1000px) {
@@ -676,8 +649,8 @@ ul, ol { padding: 0; list-style: none; }
   color: var(--tinta);
 }
 .form__title {
-  font: italic 800 1.5rem/1.1 var(--display);
-  letter-spacing: -0.02em;
+  font: 600 1.5rem/1.15 var(--text);
+  letter-spacing: -0.01em;
   color: var(--azul-noche);
 }
 .field { display: grid; gap: 0.375rem; }
@@ -808,8 +781,8 @@ ul, ol { padding: 0; list-style: none; }
 .sheet__role { font: 500 0.9375rem/1.4 var(--display); color: var(--piedra); }
 .sheet__name {
   margin-top: 0.25rem;
-  font: italic 800 1.875rem/1.1 var(--display);
-  letter-spacing: -0.02em;
+  font: 600 1.875rem/1.15 var(--text);
+  letter-spacing: -0.015em;
   color: var(--azul-noche);
   text-wrap: balance;
 }
@@ -912,6 +885,7 @@ ul, ol { padding: 0; list-style: none; }
   :root { --piedra: #47515d; --linea: #9aa8b6; }
   .nav { background: var(--blanco); }
   .hero__lead, .hero__where, .contact .section__lead, .channels dt { color: var(--blanco); }
+  .credentials { background: var(--azul-noche); }
   .sheet__close { background: var(--blanco); box-shadow: 0 0 0 1.5px var(--tinta); }
 }
 
@@ -925,15 +899,6 @@ ul, ol { padding: 0; list-style: none; }
   .nav__links a::after, .mobile-menu { transition: none; }
 }
 
-/* Narrow screens: the monogram gets its own space under the copy, so
-   small white text never sits on the lighter brand blue. */
-@media (max-width: 759px) {
-  .hero__inner { padding-bottom: clamp(10rem, 40vw, 17rem); }
-  .hero__mark { font-size: clamp(13rem, 50vw, 24rem); bottom: -0.18em; }
-}
-@media (min-width: 760px) and (max-width: 1199px) {
-  .hero__mark { font-size: 36vw; }
-}
 .founder .person__placeholder { aspect-ratio: 4 / 3; font-size: 5rem; }
 
 /* ---------- Plain pages (WordPress: entradas, páginas, 404) ---------- */
@@ -943,8 +908,8 @@ ul, ol { padding: 0; list-style: none; }
 }
 .page__title {
   max-width: 20ch;
-  font: italic 800 clamp(2.25rem, 5vw, 3.5rem)/1.04 var(--display);
-  letter-spacing: -0.03em;
+  font: 600 clamp(2rem, 4.4vw, 3.25rem)/1.08 var(--text);
+  letter-spacing: -0.02em;
   color: var(--azul-noche);
   text-wrap: balance;
 }
