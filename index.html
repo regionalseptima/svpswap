@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Estudio Moreno Bech · Contadores en Mar del Plata</title>
+  <title>Estudio Moreno Bech | Contadores en Mar del Plata</title>
   <meta name="description" content="Estudio contable en Mar del Plata. Auditoría, impuestos, liquidación de haberes y asesoramiento económico y financiero para empresas." />
-  <meta name="theme-color" content="#f2f4ef" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,500;0,700;1,700;1,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,18 +17,17 @@
 
   <header class="nav" data-nav>
     <div class="nav__inner wrap">
-      <a class="brand" href="#top" translate="no">
-        <span class="brand__name">Moreno Bech</span>
-        <span class="brand__kind">Estudio contable</span>
+      <a class="brand" href="#top" translate="no" aria-label="Estudio Moreno Bech, inicio">
+        <span class="brand__mark" aria-hidden="true">MB</span>
+        <span class="brand__name">Estudio Moreno Bech</span>
       </a>
       <nav class="nav__links" aria-label="Principal">
         <a href="#servicios">Servicios</a>
-        <a href="#estudio">El estudio</a>
         <a href="#equipo">Equipo</a>
         <a href="#contacto">Contacto</a>
       </nav>
       <a class="nav__call" href="tel:+542234941132" aria-label="Llamar al estudio: +54 223 494-1132">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 1.5h-2a.7.7 0 0 0-.7.8 12.2 12.2 0 0 0 12.2 12.2.7.7 0 0 0 .8-.7v-2l-3-1.2-1.4 1.4a9.5 9.5 0 0 1-4.1-4.1l1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 1.5h-2a.7.7 0 0 0-.7.8 12.2 12.2 0 0 0 12.2 12.2.7.7 0 0 0 .8-.7v-2l-3-1.2-1.4 1.4a9.5 9.5 0 0 1-4.1-4.1l1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
         <span>494-1132</span>
       </a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
@@ -39,220 +38,210 @@
     </div>
     <div class="mobile-menu" id="mobile-menu" data-menu hidden>
       <a href="#servicios">Servicios</a>
-      <a href="#estudio">El estudio</a>
       <a href="#equipo">Equipo</a>
       <a href="#contacto">Contacto</a>
     </div>
   </header>
 
   <main id="main">
-    <!-- Inicio: una hoja del libro diario -->
-    <section class="sheetpaper" id="top" aria-labelledby="hero-title">
-      <div class="wrap sheetpaper__inner">
-        <h1 id="hero-title" class="hero__title"><span class="hero__ink">Asistencia profesional en la gestión empresaria.</span></h1>
+    <!-- Inicio: el azul de la marca como superficie, el monograma como imagen -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <span class="hero__mark" aria-hidden="true">MB</span>
+      <div class="wrap hero__inner">
+        <h1 id="hero-title" class="hero__title">Asistencia profesional en la gestión empresaria.</h1>
         <p class="hero__lead">Auditoría, impuestos y asesoría contable para empresas industriales, comerciales y de servicios de Mar del Plata.</p>
         <div class="hero__actions">
-          <a class="btn" href="tel:+542234941132">Llamar al estudio</a>
-          <a class="btn btn--quiet" href="https://wa.me/5492234369007" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="btn btn--light" href="tel:+542234941132">Llamar al estudio</a>
+          <a class="btn btn--outline" href="https://wa.me/5492234369007" target="_blank" rel="noopener">Escribir por WhatsApp</a>
         </div>
         <p class="hero__where">San Luis 3395, Mar del Plata</p>
       </div>
     </section>
 
-    <!-- Servicios -->
-    <section class="block" id="servicios" aria-labelledby="servicios-title">
-      <div class="wrap block__grid">
-        <h2 id="servicios-title" class="block__label">Servicios</h2>
-        <div class="block__body">
-          <p class="block__intro">Experiencia, profesionalismo y atención personalizada para cada empresa.</p>
-          <dl class="ledger">
-            <div class="ledger__row">
-              <dt>Auditoría</dt>
-              <dd>Auditoría de estados contables y confección de balances.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Impuestos</dt>
-              <dd>Asesoramiento y liquidación de impuestos nacionales, provinciales y municipales.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Haberes</dt>
-              <dd>Asesoramiento y liquidación de haberes del personal.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Organización administrativa</dt>
-              <dd>Diseño y organización del circuito administrativo contable.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Economía y finanzas</dt>
-              <dd>Análisis y asesoramiento económico y financiero de empresas.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Proyectos de inversión</dt>
-              <dd>Evaluación y análisis de proyectos de inversión.</dd>
-            </div>
-            <div class="ledger__row">
-              <dt>Costos</dt>
-              <dd>Análisis de costos, con especialización en costos industriales.</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
+    <!-- Servicios: tres familias reales -->
+    <section class="section" id="servicios" aria-labelledby="servicios-title">
+      <div class="wrap">
+        <header class="section__head">
+          <h2 id="servicios-title" class="section__title">Servicios</h2>
+          <p class="section__lead">Experiencia, profesionalismo y atención personalizada para cada empresa.</p>
+        </header>
 
-    <!-- El estudio -->
-    <section class="block" id="estudio" aria-labelledby="estudio-title">
-      <div class="wrap block__grid">
-        <h2 id="estudio-title" class="block__label">El estudio</h2>
-        <div class="block__body">
-          <p class="block__intro">Un equipo de profesionales capacitados, idóneos y responsables, con amplia experiencia en la gestión de empresas de la ciudad.</p>
-          <dl class="values">
-            <div>
-              <dt>Equipo</dt>
-              <dd>Profesionales capacitados y con amplia experiencia en la gestión empresaria.</dd>
-            </div>
-            <div>
-              <dt>Valores</dt>
-              <dd>Seriedad, responsabilidad, compromiso, integridad y competencia profesional.</dd>
-            </div>
-            <div>
-              <dt>Tecnología</dt>
-              <dd>Las herramientas de software actuales, para responder de forma rápida y eficaz.</dd>
-            </div>
-            <div>
-              <dt>Atención</dt>
-              <dd>Un trato profesional y personal con cada cliente.</dd>
-            </div>
-          </dl>
-          <blockquote class="quote">
-            <p>“Intenta no volverte un hombre de éxito, sino volverte un hombre de valor.”</p>
-            <cite>Albert Einstein</cite>
-          </blockquote>
+        <div class="services">
+          <div class="service-group">
+            <h3 class="service-group__title">Contabilidad y auditoría</h3>
+            <dl class="service-group__list">
+              <div><dt>Auditoría</dt><dd>Auditoría de estados contables y confección de balances.</dd></div>
+              <div><dt>Organización administrativa</dt><dd>Diseño y organización del circuito administrativo contable.</dd></div>
+            </dl>
+          </div>
+          <div class="service-group">
+            <h3 class="service-group__title">Impuestos y haberes</h3>
+            <dl class="service-group__list">
+              <div><dt>Impuestos</dt><dd>Asesoramiento y liquidación de impuestos nacionales, provinciales y municipales.</dd></div>
+              <div><dt>Haberes</dt><dd>Asesoramiento y liquidación de haberes del personal.</dd></div>
+            </dl>
+          </div>
+          <div class="service-group">
+            <h3 class="service-group__title">Análisis y gestión</h3>
+            <dl class="service-group__list">
+              <div><dt>Economía y finanzas</dt><dd>Análisis y asesoramiento económico y financiero de empresas.</dd></div>
+              <div><dt>Proyectos de inversión</dt><dd>Evaluación y análisis de proyectos de inversión.</dd></div>
+              <div><dt>Costos</dt><dd>Análisis de costos, con especialización en costos industriales.</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Equipo -->
-    <section class="block" id="equipo" aria-labelledby="equipo-title">
-      <div class="wrap block__grid">
-        <h2 id="equipo-title" class="block__label">Equipo</h2>
-        <div class="block__body">
-          <h3 class="team__group">Socios fundadores</h3>
-          <div class="team team--founders">
-            <button class="person" type="button" data-person="moreno">
-              <span class="person__photo"><img src="assets/staff/morenogustavo.jpg" alt="" loading="lazy" width="535" height="385" /></span>
-              <span class="person__name">Cr. Roberto Gustavo Moreno</span>
-              <span class="person__role">Contador Público, UNMdP</span>
-              <span class="person__more">Ver trayectoria</span>
-            </button>
-            <button class="person" type="button" data-person="bech">
-              <span class="person__photo"><img src="assets/staff/enriquebech.jpg" alt="" loading="lazy" width="535" height="385" /></span>
-              <span class="person__name">Cr. Enrique Jorge Bech</span>
-              <span class="person__role">Contador Público, UBA</span>
-              <span class="person__more">Ver trayectoria</span>
-            </button>
-          </div>
+    <section class="section section--team" id="equipo" aria-labelledby="equipo-title">
+      <div class="wrap">
+        <header class="section__head">
+          <h2 id="equipo-title" class="section__title">Equipo</h2>
+          <p class="section__lead">Un equipo de profesionales capacitados, idóneos y responsables, con amplia experiencia en la gestión de empresas de la ciudad.</p>
+        </header>
 
-          <h3 class="team__group">Staff profesional</h3>
-          <div class="team">
+        <div class="founders">
+          <article class="founder">
+            <img class="founder__photo" src="assets/staff/morenogustavo.jpg" alt="Cr. Roberto Gustavo Moreno en su escritorio del estudio" width="535" height="385" loading="lazy" />
+            <div class="founder__text">
+              <h3 class="founder__name">Cr. Roberto Gustavo Moreno</h3>
+              <p class="founder__role">Socio fundador</p>
+              <ul class="founder__facts">
+                <li>Contador Público, Universidad Nacional de Mar del Plata (1976).</li>
+                <li>Especialista en Sindicatura Concursal (1989).</li>
+                <li>Asesor impositivo y auditor de estados contables.</li>
+              </ul>
+              <button class="link-button" type="button" data-person="moreno">Trayectoria completa</button>
+            </div>
+          </article>
+          <article class="founder">
+            <img class="founder__photo" src="assets/staff/enriquebech.jpg" alt="Cr. Enrique Jorge Bech en su escritorio del estudio" width="535" height="385" loading="lazy" />
+            <div class="founder__text">
+              <h3 class="founder__name">Cr. Enrique Jorge Bech</h3>
+              <p class="founder__role">Socio fundador</p>
+              <ul class="founder__facts">
+                <li>Contador Público, Universidad de Buenos Aires (1980).</li>
+                <li>Gerente de Administración en industrias del medio.</li>
+                <li>Planificación financiera, costos industriales y proyectos de inversión.</li>
+              </ul>
+              <button class="link-button" type="button" data-person="bech">Trayectoria completa</button>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="staff__title">Staff profesional</h3>
+        <ul class="staff">
+          <li>
             <button class="person" type="button" data-person="francesch">
-              <span class="person__photo"><img src="assets/staff/fernandofrancesch.jpg" alt="" loading="lazy" width="535" height="385" /></span>
+              <img class="person__photo" src="assets/staff/fernandofrancesch.jpg" alt="" width="535" height="385" loading="lazy" />
               <span class="person__name">Cr. Fernando Francesch</span>
               <span class="person__role">Contador Público y Lic. en Administración</span>
-              <span class="person__more">Ver trayectoria</span>
             </button>
+          </li>
+          <li>
             <button class="person" type="button" data-person="rial">
-              <span class="person__photo"><img src="assets/staff/vernicarial.jpg" alt="" loading="lazy" width="535" height="385" /></span>
+              <img class="person__photo" src="assets/staff/vernicarial.jpg" alt="" width="535" height="385" loading="lazy" />
               <span class="person__name">Cdra. Verónica Rial</span>
               <span class="person__role">Contadora Pública</span>
-              <span class="person__more">Ver trayectoria</span>
             </button>
+          </li>
+          <li>
             <button class="person" type="button" data-person="mmoreno">
-              <span class="person__photo"><img src="assets/staff/mariomoreno.jpg" alt="" loading="lazy" width="535" height="385" /></span>
+              <img class="person__photo" src="assets/staff/mariomoreno.jpg" alt="" width="535" height="385" loading="lazy" />
               <span class="person__name">Sr. Mario Moreno</span>
-              <span class="person__role">Haberes e impuestos</span>
-              <span class="person__more">Ver trayectoria</span>
+              <span class="person__role">Liquidación de haberes e impuestos</span>
             </button>
+          </li>
+          <li>
             <button class="person" type="button" data-person="mbech">
-              <span class="person__photo"><img src="assets/staff/mercedesbech.jpg" alt="" loading="lazy" width="535" height="385" /></span>
+              <img class="person__photo" src="assets/staff/mercedesbech.jpg" alt="" width="535" height="385" loading="lazy" />
               <span class="person__name">Lic. María de las Mercedes Bech</span>
               <span class="person__role">Recursos humanos y haberes</span>
-              <span class="person__more">Ver trayectoria</span>
             </button>
-          </div>
-        </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Valores -->
+    <section class="values-band" aria-labelledby="valores-title">
+      <div class="wrap values-band__inner">
+        <h2 id="valores-title" class="values-band__title">Cómo trabajamos</h2>
+        <dl class="values">
+          <div><dt>Seriedad</dt><dd>Responsabilidad, compromiso, integridad y competencia profesional.</dd></div>
+          <div><dt>Experiencia</dt><dd>Profesionales con amplia trayectoria en la gestión empresaria.</dd></div>
+          <div><dt>Herramientas actuales</dt><dd>Software al día para responder de forma rápida y eficaz.</dd></div>
+          <div><dt>Trato personal</dt><dd>Atención profesional y cercana con cada cliente.</dd></div>
+        </dl>
+        <blockquote class="quote">
+          <p>“Intenta no volverte un hombre de éxito, sino volverte un hombre de valor.”</p>
+          <cite>Albert Einstein</cite>
+        </blockquote>
       </div>
     </section>
 
     <!-- Contacto -->
-    <section class="block block--contact" id="contacto" aria-labelledby="contacto-title">
-      <div class="wrap block__grid">
-        <h2 id="contacto-title" class="block__label">Contacto</h2>
-        <div class="block__body contact">
-          <div class="contact__info">
-            <p class="block__intro">Para algo urgente, llame o escriba por WhatsApp. Para todo lo demás, deje su consulta y le respondemos a la brevedad.</p>
-            <dl class="channels">
-              <div>
-                <dt>Teléfono</dt>
-                <dd><a href="tel:+542234941132">+54 223 494-1132</a><a href="tel:+542234941113">+54 223 494-1113</a></dd>
-              </div>
-              <div>
-                <dt>WhatsApp</dt>
-                <dd><a href="https://wa.me/5492234369007" target="_blank" rel="noopener">+54 9 223 436-9007</a></dd>
-              </div>
-              <div>
-                <dt>E-mail</dt>
-                <dd><a href="mailto:info@morenobech.com.ar" translate="no">info@morenobech.com.ar</a></dd>
-              </div>
-              <div>
-                <dt>Dirección</dt>
-                <dd><a href="https://www.google.com/maps/search/?api=1&query=San+Luis+3395,+Mar+del+Plata" target="_blank" rel="noopener">San Luis 3395, Mar del Plata, Buenos Aires</a></dd>
-              </div>
-            </dl>
-          </div>
+    <section class="contact" id="contacto" aria-labelledby="contacto-title">
+      <div class="wrap contact__inner">
+        <div class="contact__info">
+          <h2 id="contacto-title" class="section__title">Contacto</h2>
+          <p class="section__lead">Para algo urgente, llame o escriba por WhatsApp. Para todo lo demás, deje su consulta y le respondemos a la brevedad.</p>
 
-          <form class="form" data-form novalidate>
-            <div class="field">
-              <label for="f-nombre">Nombre</label>
-              <input id="f-nombre" aria-describedby="f-nombre-hint" name="nombre" autocomplete="name" placeholder="Juan Pérez…" required />
-              <p class="field__hint" id="f-nombre-hint" aria-live="polite"></p>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="f-email">E-mail</label>
-                <input id="f-email" aria-describedby="f-email-hint" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nombre@empresa.com…" required />
-                <p class="field__hint" id="f-email-hint" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <label for="f-tel">Teléfono <span class="optional">(opcional)</span></label>
-                <input id="f-tel" aria-describedby="f-tel-hint" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="223 000-0000…" />
-                <p class="field__hint" id="f-tel-hint" aria-live="polite"></p>
-              </div>
-            </div>
-            <div class="field">
-              <label for="f-asunto">Asunto</label>
-              <input id="f-asunto" aria-describedby="f-asunto-hint" name="asunto" autocomplete="off" placeholder="Liquidación de ganancias…" required />
-              <p class="field__hint" id="f-asunto-hint" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label for="f-msg">Mensaje</label>
-              <textarea id="f-msg" aria-describedby="f-msg-hint" name="mensaje" rows="5" autocomplete="off" required></textarea>
-              <p class="field__hint" id="f-msg-hint" aria-live="polite"></p>
-            </div>
-            <p class="form__error" data-form-error role="alert"></p>
-            <button class="btn btn--block" type="submit">
-              <span class="btn__label" data-label>Enviar consulta</span>
-            </button>
-            <p class="form__note">Se abre su programa de correo con la consulta lista para enviar.</p>
-          </form>
+          <ul class="phones">
+            <li><a href="tel:+542234941132">+54 223 494-1132</a></li>
+            <li><a href="tel:+542234941113">+54 223 494-1113</a></li>
+          </ul>
+          <dl class="channels">
+            <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5492234369007" target="_blank" rel="noopener">+54 9 223 436-9007</a></dd></div>
+            <div><dt>E-mail</dt><dd><a href="mailto:info@morenobech.com.ar" translate="no">info@morenobech.com.ar</a></dd></div>
+            <div><dt>Dirección</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=San+Luis+3395,+Mar+del+Plata" target="_blank" rel="noopener">San Luis 3395, Mar del Plata</a></dd></div>
+          </dl>
         </div>
+
+        <form class="form" data-form novalidate>
+          <h3 class="form__title">Dejar una consulta</h3>
+          <div class="field">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" aria-describedby="f-nombre-hint" name="nombre" autocomplete="name" placeholder="Juan Pérez…" required />
+            <p class="field__hint" id="f-nombre-hint" aria-live="polite"></p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-email">E-mail</label>
+              <input id="f-email" aria-describedby="f-email-hint" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nombre@empresa.com…" required />
+              <p class="field__hint" id="f-email-hint" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-tel">Teléfono <span class="optional">(opcional)</span></label>
+              <input id="f-tel" aria-describedby="f-tel-hint" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="223 000-0000…" />
+              <p class="field__hint" id="f-tel-hint" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-asunto">Asunto</label>
+            <input id="f-asunto" aria-describedby="f-asunto-hint" name="asunto" autocomplete="off" placeholder="Liquidación de ganancias…" required />
+            <p class="field__hint" id="f-asunto-hint" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-msg">Mensaje</label>
+            <textarea id="f-msg" aria-describedby="f-msg-hint" name="mensaje" rows="5" autocomplete="off" required></textarea>
+            <p class="field__hint" id="f-msg-hint" aria-live="polite"></p>
+          </div>
+          <p class="form__error" data-form-error role="alert"></p>
+          <button class="btn btn--primary btn--block" type="submit">
+            <span class="btn__label" data-label>Enviar consulta</span>
+          </button>
+          <p class="form__note">Se abre su programa de correo con la consulta lista para enviar.</p>
+        </form>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <p class="footer__about"><span translate="no">Estudio Moreno Bech</span>. Estudio contable de Mar del Plata, especializado en auditoría, impuestos y asistencia contable para empresas.</p>
-      <p class="footer__legal">© <span data-year>2026</span> <span translate="no">Estudio Moreno Bech</span>, San Luis 3395, Mar del Plata.</p>
+      <p><span class="brand__mark brand__mark--small" aria-hidden="true">MB</span> <span translate="no">Estudio Moreno Bech</span>. Estudio contable de Mar del Plata.</p>
+      <p>© <span data-year>2026</span> <span translate="no">Estudio Moreno Bech</span>, San Luis 3395, Mar del Plata.</p>
     </div>
   </footer>
 

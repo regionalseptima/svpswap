@@ -342,6 +342,7 @@
     };
     if (closing) { closing = false; sheet.setAttribute('data-open', ''); }
     e.currentTarget.setPointerCapture(e.pointerId);
+    panel.setAttribute('data-dragging', '');
   };
 
   const onMove = (e) => {
@@ -365,6 +366,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     const { history, active } = drag;
     drag = null;
+    panel.removeAttribute('data-dragging');
     if (!active) {
       // A tap, not a drag: settle wherever we were headed.
       if (panelSpring.value !== 0) panelSpring.to(0, { damping: 1, response: 0.4 });
@@ -420,6 +422,15 @@
     return ok;
   };
 
+  // Warn before leaving with an unsent message.
+  let dirty = false;
+  form.addEventListener('input', () => { dirty = fields.some((f) => f.value.trim() !== ''); });
+  window.addEventListener('beforeunload', (e) => {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
   fields.forEach((f) => {
     f.addEventListener('blur', () => { if (f.value) checkField(f); });
     // Once a field has been flagged, clear the error the moment it's fixed.
@@ -456,6 +467,7 @@
       data.telefono ? `Teléfono: ${data.telefono}` : null,
     ].filter((line) => line !== null).join('\n');
 
+    dirty = false; // handing off to the mail client is not leaving with unsaved work
     swapLabel('Abriendo su correo…');
     window.location.href =
       `mailto:info@morenobech.com.ar?subject=${encodeURIComponent(data.asunto)}&body=${encodeURIComponent(body)}`;
