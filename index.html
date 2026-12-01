@@ -22,10 +22,10 @@
         <span class="brand__name">Estudio <strong>Moreno Bech</strong></span>
       </a>
       <nav class="nav__links" aria-label="Principal">
-        <a href="#servicios">Servicios</a>
-        <a href="#estudio">El estudio</a>
-        <a href="#equipo">Equipo</a>
-        <a class="btn btn--small" href="#contacto">Contacto</a>
+        <a href="#servicios" data-nav-link>Servicios</a>
+        <a href="#estudio" data-nav-link>El estudio</a>
+        <a href="#equipo" data-nav-link>Equipo</a>
+        <a class="btn btn--small" href="#contacto" data-nav-link>Contacto</a>
       </nav>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="sr-only">Abrir menú</span>
@@ -238,25 +238,30 @@
         <form class="form reveal" data-form novalidate>
           <div class="field">
             <label for="f-nombre">Nombre</label>
-            <input id="f-nombre" name="nombre" autocomplete="name" required />
+            <input id="f-nombre" aria-describedby="f-nombre-hint" name="nombre" autocomplete="name" required />
+            <p class="field__hint" id="f-nombre-hint" data-hint aria-live="polite"></p>
           </div>
           <div class="field-row">
             <div class="field">
               <label for="f-email">E-mail</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+              <input id="f-email" aria-describedby="f-email-hint" name="email" type="email" autocomplete="email" inputmode="email" required />
+            <p class="field__hint" id="f-email-hint" data-hint aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="f-tel">Teléfono <span class="optional">(opcional)</span></label>
-              <input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" />
+              <input id="f-tel" aria-describedby="f-tel-hint" name="telefono" type="tel" autocomplete="tel" inputmode="tel" />
+            <p class="field__hint" id="f-tel-hint" data-hint aria-live="polite"></p>
             </div>
           </div>
           <div class="field">
             <label for="f-asunto">Asunto</label>
-            <input id="f-asunto" name="asunto" required />
+            <input id="f-asunto" aria-describedby="f-asunto-hint" name="asunto" required />
+            <p class="field__hint" id="f-asunto-hint" data-hint aria-live="polite"></p>
           </div>
           <div class="field">
             <label for="f-msg">Mensaje</label>
-            <textarea id="f-msg" name="mensaje" rows="5" required></textarea>
+            <textarea id="f-msg" aria-describedby="f-msg-hint" name="mensaje" rows="5" required></textarea>
+            <p class="field__hint" id="f-msg-hint" data-hint aria-live="polite"></p>
           </div>
           <p class="form__error" data-form-error role="alert"></p>
           <button class="btn btn--block" type="submit">
@@ -286,11 +291,12 @@
 
   <!-- Trayectoria (modal) -->
   <dialog class="sheet" data-sheet aria-labelledby="sheet-name">
-    <div class="sheet__panel">
+    <div class="sheet__panel" data-sheet-panel>
+      <div class="sheet__grab" data-sheet-grab aria-hidden="true"><span></span></div>
       <button class="sheet__close" type="button" data-sheet-close aria-label="Cerrar">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       </button>
-      <img class="sheet__photo" data-sheet-photo alt="" />
+      <img class="sheet__photo" data-sheet-photo data-sheet-drag alt="" draggable="false" />
       <div class="sheet__body">
         <p class="eyebrow" data-sheet-role></p>
         <h3 id="sheet-name" class="sheet__name" data-sheet-name></h3>

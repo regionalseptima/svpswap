@@ -19,6 +19,9 @@
     setTimeout(finish, ms + 50);
   };
 
+  // Lets iOS Safari show :active the instant a finger lands (feedback on press).
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   /* ---------- Year ---------- */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
@@ -27,6 +30,24 @@
   const onScroll = () => nav.toggleAttribute('data-scrolled', window.scrollY > 8);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- Where am I: mark the current section in the nav ---------- */
+  const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+  if ('IntersectionObserver' in window) {
+    const sectionIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((a) => {
+            if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    document.querySelectorAll('main section[id]').forEach((sec) => sectionIO.observe(sec));
+  }
 
   /* ---------- Mobile menu ---------- */
   const toggle = document.querySelector('[data-menu-toggle]');
@@ -166,9 +187,76 @@
     },
   };
 
+  /* ---------- Spring (Apple-style: damping ratio + response) ----------
+     Interruptible by construction: every animation starts from the live
+     value and the live velocity, so re-targeting never jumps or hits a
+     "brick wall". */
+  const createSpring = (onUpdate) => {
+    let value = 0;
+    let velocity = 0; // px/s
+    let raf = 0;
+    let onRest = null;
+
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    const to = (target, { damping = 1, response = 0.4, velocity: v } = {}, done) => {
+      stop();
+      if (typeof v === 'number') velocity = v;
+      onRest = done || null;
+      const k = Math.pow((2 * Math.PI) / response, 2); // stiffness (mass = 1)
+      const c = (4 * Math.PI * damping) / response;    // damping coefficient
+      let last = performance.now();
+      const step = (now) => {
+        // Sub-step for stability on slow frames.
+        let dt = Math.min((now - last) / 1000, 0.064);
+        last = now;
+        while (dt > 0) {
+          const h = Math.min(dt, 1 / 240);
+          const force = -k * (value - target) - c * velocity;
+          velocity += force * h;
+          value += velocity * h;
+          dt -= h;
+        }
+        if (Math.abs(velocity) < 2 && Math.abs(value - target) < 0.5) {
+          value = target;
+          velocity = 0;
+          onUpdate(value);
+          raf = 0;
+          const cb = onRest; onRest = null;
+          cb?.();
+          return;
+        }
+        onUpdate(value);
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    return {
+      to,
+      stop,
+      set(v) { stop(); value = v; velocity = 0; onUpdate(v); },
+      get value() { return value; },
+      get running() { return raf !== 0; },
+    };
+  };
+
+  // Where a flick would come to rest (Apple's projection, scroll-like decay).
+  const project = (v, rate = 0.998) => ((v / 1000) * rate) / (1 - rate);
+
+  // Progressive resistance past a boundary instead of a hard stop.
+  const rubberband = (overshoot, dimension, constant = 0.55) =>
+    (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+
+  /* ---------- Team bio sheet ---------- */
   const sheet = document.querySelector('[data-sheet]');
-  const panel = sheet.querySelector('.sheet__panel');
+  const panel = sheet.querySelector('[data-sheet-panel]');
   let lastTrigger = null;
+  let closing = false;
+
+  const useSpringSheet = () => isMobileSheet.matches && !reduceMotion.matches;
+  const panelSpring = createSpring((y) => { panel.style.transform = `translateY(${y}px)`; });
+  const sheetHeight = () => panel.getBoundingClientRect().height || window.innerHeight;
 
   const fillSheet = (p) => {
     sheet.querySelector('[data-sheet-photo]').src = p.photo;
@@ -198,32 +286,56 @@
     mail.textContent = p.email;
   };
 
-  const openSheet = (id, trigger) => {
-    const p = people[id];
-    if (!p) return;
-    lastTrigger = trigger;
-    fillSheet(p);
-    panel.style.transform = '';
-    panel.scrollTop = 0;
-    sheet.showModal();
-    document.documentElement.style.overflow = 'hidden';
-    nextFrame(() => sheet.setAttribute('data-open', ''));
-  };
-
   const finishClose = () => {
+    closing = false;
+    panelSpring.stop();
     sheet.close();
     panel.style.transform = '';
-    panel.style.transition = '';
     document.documentElement.style.overflow = '';
     lastTrigger?.focus({ preventScroll: true });
   };
 
+  const openSheet = (id, trigger) => {
+    const p = people[id];
+    if (!p) return;
+    lastTrigger = trigger;
+    closing = false;
+    fillSheet(p);
+    panel.scrollTop = 0;
+    sheet.showModal();
+    document.documentElement.style.overflow = 'hidden';
+
+    if (useSpringSheet()) {
+      // Enter along the same path it will leave by: from the bottom edge.
+      panelSpring.set(sheetHeight());
+      sheet.setAttribute('data-open', '');
+      panelSpring.to(0, { damping: 1, response: 0.4 });
+      return;
+    }
+
+    // Desktop: materialize out of the card that was clicked.
+    panel.style.transform = '';
+    const t = trigger.getBoundingClientRect();
+    const r = panel.getBoundingClientRect();
+    const ox = t.left + t.width / 2 - r.left;
+    const oy = t.top + t.height / 2 - r.top;
+    panel.style.setProperty('--origin', `${ox}px ${oy}px`);
+    nextFrame(() => sheet.setAttribute('data-open', ''));
+  };
+
   // Pointer dismissals animate out; keyboard dismissals are instant.
-  const closeSheet = ({ instant = false } = {}) => {
+  const closeSheet = ({ instant = false, velocity = 0 } = {}) => {
     if (!sheet.open) return;
     sheet.removeAttribute('data-open');
     if (instant || reduceMotion.matches) return finishClose();
-    afterTransition(panel, 240, () => {
+    closing = true;
+    if (useSpringSheet()) {
+      panelSpring.to(sheetHeight(), { damping: 1, response: 0.3, velocity }, () => {
+        if (closing) finishClose();
+      });
+      return;
+    }
+    afterTransition(panel, 220, () => {
       if (!sheet.hasAttribute('data-open')) finishClose();
     });
   };
@@ -238,49 +350,111 @@
     closeSheet({ instant: true });
   });
 
-  /* ---------- Drag to dismiss (mobile bottom sheet) ----------
-     Tracks the finger 1:1, dampens upward drag, and dismisses on
-     distance or a quick flick. */
+  /* ---------- Drag (mobile bottom sheet) ----------
+     1:1 tracking from the grab point, 10px hysteresis, velocity from a
+     short history, momentum projection to choose open vs. closed, and a
+     velocity handoff into the spring. Grabbing during the close animation
+     catches the sheet where it is. */
   let drag = null;
 
-  panel.addEventListener('pointerdown', (e) => {
-    if (!isMobileSheet.matches || e.pointerType === 'mouse' || drag) return;
-    if (panel.scrollTop > 0 || e.target.closest('a, button')) return;
-    drag = { id: e.pointerId, y: e.clientY, t: performance.now(), dy: 0 };
-    panel.setPointerCapture(e.pointerId);
-    panel.style.transition = 'none';
-  });
+  const onDown = (e) => {
+    if (!useSpringSheet() || drag || !sheet.open) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    panelSpring.stop(); // interrupt: continue from the presentation value
+    drag = {
+      id: e.pointerId,
+      startY: e.clientY,
+      startValue: panelSpring.value,
+      active: closing, // already in flight → follow the finger immediately
+      history: [{ y: e.clientY, t: performance.now() }],
+    };
+    if (closing) { closing = false; sheet.setAttribute('data-open', ''); }
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
 
-  panel.addEventListener('pointermove', (e) => {
+  const onMove = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const raw = e.clientY - drag.y;
-    // Friction instead of a hard stop when pulling up.
-    drag.dy = raw < 0 ? -Math.sqrt(-raw) * 2 : raw;
-    panel.style.transform = `translateY(${drag.dy}px)`;
-  });
+    const dy = e.clientY - drag.startY;
+    if (!drag.active) {
+      if (Math.abs(dy) < 10) return; // hysteresis
+      drag.active = true;
+      drag.startY = e.clientY;        // no jump when tracking begins
+    }
+    const now = performance.now();
+    drag.history.push({ y: e.clientY, t: now });
+    while (drag.history.length > 2 && now - drag.history[0].t > 100) drag.history.shift();
 
-  const endDrag = (e) => {
+    let y = drag.startValue + (e.clientY - drag.startY);
+    if (y < 0) y = rubberband(y, sheetHeight());
+    panelSpring.set(y);
+  };
+
+  const onUp = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const elapsed = performance.now() - drag.t;
-    const velocity = Math.abs(drag.dy) / Math.max(elapsed, 1);
-    const shouldClose = drag.dy > 120 || (drag.dy > 10 && velocity > 0.11);
+    const { history, active } = drag;
     drag = null;
-    panel.style.transition = '';
-    if (shouldClose) {
-      panel.style.transform = 'translateY(100%)';
-      sheet.removeAttribute('data-open');
-      afterTransition(panel, 240, finishClose);
+    if (!active) {
+      // A tap, not a drag: settle wherever we were headed.
+      if (panelSpring.value !== 0) panelSpring.to(0, { damping: 1, response: 0.4 });
+      return;
+    }
+    const a = history[0];
+    const b = history[history.length - 1];
+    const velocity = b.t > a.t ? ((b.y - a.y) / (b.t - a.t)) * 1000 : 0; // px/s
+    const projected = panelSpring.value + project(velocity);
+    const height = sheetHeight();
+
+    if (projected > height * 0.5) {
+      closeSheet({ velocity });
     } else {
-      panel.style.transform = '';
+      // Bounce only because a flick carried momentum into it.
+      const flicked = Math.abs(velocity) > 400;
+      panelSpring.to(0, { damping: flicked ? 0.8 : 1, response: 0.3, velocity });
     }
   };
-  panel.addEventListener('pointerup', endDrag);
-  panel.addEventListener('pointercancel', endDrag);
 
-  /* ---------- Contact form → mail client ---------- */
+  sheet.querySelectorAll('[data-sheet-grab], [data-sheet-drag]').forEach((zone) => {
+    zone.addEventListener('pointerdown', onDown);
+    zone.addEventListener('pointermove', onMove);
+    zone.addEventListener('pointerup', onUp);
+    zone.addEventListener('pointercancel', onUp);
+  });
+
+  /* ---------- Contact form ----------
+     Validate inline as people leave each field, not only on submit. */
   const form = document.querySelector('[data-form]');
   const errorEl = form.querySelector('[data-form-error]');
   const label = form.querySelector('[data-label]');
+  const fields = [...form.querySelectorAll('input, textarea')];
+
+  const messageFor = (f) => {
+    if (f.validity.valueMissing) return 'Este campo es obligatorio.';
+    if (f.validity.typeMismatch && f.type === 'email') return 'Revise el formato, por ejemplo nombre@empresa.com.';
+    return '';
+  };
+
+  const checkField = (f, { show = true } = {}) => {
+    const ok = f.checkValidity();
+    const hint = document.getElementById(`${f.id}-hint`);
+    if (ok) {
+      f.removeAttribute('aria-invalid');
+      if (hint) hint.textContent = '';
+      f.toggleAttribute('data-valid', f.value.trim() !== '');
+    } else if (show) {
+      f.setAttribute('aria-invalid', 'true');
+      f.removeAttribute('data-valid');
+      if (hint) hint.textContent = messageFor(f);
+    }
+    return ok;
+  };
+
+  fields.forEach((f) => {
+    f.addEventListener('blur', () => { if (f.value) checkField(f); });
+    // Once a field has been flagged, clear the error the moment it's fixed.
+    f.addEventListener('input', () => {
+      if (f.getAttribute('aria-invalid') === 'true') checkField(f);
+    });
+  });
 
   const swapLabel = (text) => {
     label.setAttribute('data-swapping', '');
@@ -290,22 +464,11 @@
     }, reduceMotion.matches ? 0 : 160);
   };
 
-  form.addEventListener('input', (e) => {
-    if (e.target.matches('[aria-invalid="true"]') && e.target.checkValidity()) {
-      e.target.removeAttribute('aria-invalid');
-    }
-  });
-
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const fields = [...form.querySelectorAll('input, textarea')];
-    const invalid = fields.filter((f) => !f.checkValidity());
-    fields.forEach((f) => f.toggleAttribute('aria-invalid', invalid.includes(f)));
+    const invalid = fields.filter((f) => !checkField(f));
     if (invalid.length) {
-      invalid.forEach((f) => f.setAttribute('aria-invalid', 'true'));
-      errorEl.textContent = invalid.some((f) => f.type === 'email' && f.value)
-        ? 'Revise el e-mail ingresado.'
-        : 'Complete los campos marcados para enviar su consulta.';
+      errorEl.textContent = 'Revise los campos marcados para enviar su consulta.';
       invalid[0].focus();
       return;
     }
@@ -318,8 +481,8 @@
       '—',
       `Nombre: ${data.nombre}`,
       `E-mail: ${data.email}`,
-      data.telefono ? `Teléfono: ${data.telefono}` : '',
-    ].filter((line, i, arr) => line !== '' || i < arr.length - 1).join('\n');
+      data.telefono ? `Teléfono: ${data.telefono}` : null,
+    ].filter((line) => line !== null).join('\n');
 
     swapLabel('Abriendo su correo…');
     window.location.href =
