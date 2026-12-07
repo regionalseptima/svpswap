@@ -140,7 +140,9 @@ export function useSesionEnVivo(sesionId: string | null, op: Opciones = {}): Est
   const enCurso = useRef(false);
   const pendiente = useRef(false);
   const opRef = useRef(op);
-  opRef.current = op;
+  useEffect(() => {
+    opRef.current = op;
+  });
 
   const recargar = useCallback(() => {
     if (!sesionId) return;
@@ -214,7 +216,6 @@ export function useSesionEnVivo(sesionId: string | null, op: Opciones = {}): Est
 export function useAhora(desfase: number, cadaMs = 1000) {
   const [ahora, setAhora] = useState(() => Date.now() + desfase);
   useEffect(() => {
-    setAhora(Date.now() + desfase);
     const t = setInterval(() => setAhora(Date.now() + desfase), cadaMs);
     return () => clearInterval(t);
   }, [desfase, cadaMs]);
