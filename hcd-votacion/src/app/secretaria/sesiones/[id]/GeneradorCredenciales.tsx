@@ -25,8 +25,8 @@ export function GeneradorCredenciales({
   const [creds, setCreds] = useState<CredencialNueva[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
-  const [base, setBase] = useState(sitio);
-  useEffect(() => { if (!sitio) setBase(window.location.origin); }, [sitio]);
+  // Las tarjetas solo se muestran tras generar (en el navegador): window ya existe.
+  const base = () => sitio || window.location.origin;
 
   if (!editable) return <Aviso tono="info">La sesión finalizó: ya no se generan credenciales.</Aviso>;
 
@@ -44,7 +44,7 @@ export function GeneradorCredenciales({
         </div>
         <div className="imprimible grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2 print:gap-3">
           {creds.map((c) => (
-            <Tarjeta key={c.miembroId} c={c} p={padron.find((p) => p.miembro_id === c.miembroId)!} base={base} />
+            <Tarjeta key={c.miembroId} c={c} p={padron.find((p) => p.miembro_id === c.miembroId)!} base={base()} />
           ))}
         </div>
       </div>

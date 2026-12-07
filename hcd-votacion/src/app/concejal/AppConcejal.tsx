@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { salir } from "@/app/ingresar/acciones";
 import { Cuenta, segundosRestantes } from "@/components/envivo/Cuenta";
 import { TarjetaResultado } from "@/components/envivo/Resultado";
@@ -131,18 +131,15 @@ function Banca({ sesionId, miembro }: { sesionId: string; miembro: Miembro }) {
     ultimaAbierta.current = id ?? "";
   }, [der?.votacionAbierta?.id]);
 
-  const votar = useCallback(
-    async (opcion: Opcion) => {
-      if (!der?.votacionAbierta) return;
-      setEnviando(opcion);
-      setFalla(null);
-      vibrar(12);
-      const r = await rpc("emitir_voto", { p_votacion: der.votacionAbierta.id, p_opcion: opcion });
-      setEnviando(null);
-      if (r.ok) { vibrar(30); recargar(); } else { setFalla(r.error); vibrar([40, 40, 40]); }
-    },
-    [der?.votacionAbierta, recargar],
-  );
+  async function votar(opcion: Opcion) {
+    if (!der?.votacionAbierta) return;
+    setEnviando(opcion);
+    setFalla(null);
+    vibrar(12);
+    const r = await rpc("emitir_voto", { p_votacion: der.votacionAbierta.id, p_opcion: opcion });
+    setEnviando(null);
+    if (r.ok) { vibrar(30); recargar(); } else { setFalla(r.error); vibrar([40, 40, 40]); }
+  }
 
   if (error) return <p className="m-4 rounded-xl bg-negativo-claro p-4 text-negativo">{error}</p>;
   if (!datos || !der) return <p className="p-6 text-texto-2">Cargando la sesión…</p>;

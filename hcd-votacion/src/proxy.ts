@@ -25,6 +25,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Todo menos estáticos, imágenes, la pantalla pública y el portal (no necesitan sesión).
-    "/((?!_next/static|_next/image|favicon.ico|pantalla|portal|api/exportar|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pantalla|portal|api/exportar|api/salud|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
   ],
 };

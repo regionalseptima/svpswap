@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Aviso } from "@/components/Aviso";
 import { Dialogo } from "@/components/Dialogo";
 import { ESTADO_ITEM, TIPO_EXPEDIENTE } from "@/lib/etiquetas";
@@ -71,7 +71,12 @@ export function EditorOrdenDelDia({
   const [agregarEn, setAgregarEn] = useState<string | null>(null);
 
   // Los datos del servidor mandan cuando cambian (por ejemplo, otro usuario editó).
-  useEffect(() => { setSecciones(seccionesIni); setMapa(agrupar(seccionesIni, items)); }, [seccionesIni, items]);
+  const [previo, setPrevio] = useState({ seccionesIni, items });
+  if (previo.seccionesIni !== seccionesIni || previo.items !== items) {
+    setPrevio({ seccionesIni, items });
+    setSecciones(seccionesIni);
+    setMapa(agrupar(seccionesIni, items));
+  }
 
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -128,7 +133,7 @@ export function EditorOrdenDelDia({
     guardarOrden(mapa, ss);
   }
 
-  let numero = 0;
+  const numeros = new Map(secciones.flatMap((x) => mapa[x.id] ?? []).map((it, k) => [it.id, k + 1]));
   return (
     <div className="mx-auto max-w-4xl">
       {!editable && <div className="mb-4"><Aviso tono="info">La sesión finalizó: el orden del día queda como registro y no se puede modificar.</Aviso></div>}
@@ -159,12 +164,11 @@ export function EditorOrdenDelDia({
               <ZonaSeccion id={s.id}>
                 <SortableContext items={(mapa[s.id] ?? []).map((i) => i.id)} strategy={verticalListSortingStrategy}>
                   {(mapa[s.id] ?? []).map((it) => {
-                    numero += 1;
                     return (
                       <FilaItem
                         key={it.id}
                         item={it}
-                        numero={numero}
+                        numero={numeros.get(it.id) ?? 0}
                         editable={editable}
                         reglamento={reglamento}
                         onCambiar={(c) => correr(() => actualizarItem(sesionId, it.id, c))}

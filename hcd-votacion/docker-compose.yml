@@ -1,0 +1,53 @@
+# Producción en un VPS: la aplicación + Caddy (HTTPS automático con Let's Encrypt).
+# La base de datos es Supabase: puede ser Supabase Cloud o un Supabase
+# autoalojado en este mismo VPS (ver README, "Despliegue en un VPS con Docker").
+#
+#   cp deploy/produccion.env.example .env.produccion   # y completalo
+#   docker compose --env-file .env.produccion up -d --build
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_SITIO_URL: ${NEXT_PUBLIC_SITIO_URL}
+    image: hcd-votacion:latest
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_SITIO_URL: ${NEXT_PUBLIC_SITIO_URL}
+      # Solo en el servidor. Nunca la expongas al navegador.
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+    expose:
+      - "3000"
+    networks: [web]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO}
+      DOMINIO_SUPABASE: ${DOMINIO_SUPABASE:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    networks: [web]
+
+networks:
+  web:
+    # Si Supabase autoalojado corre en este VPS, uní su red para que Caddy
+    # pueda llegar a "kong": docker network connect hcd-votacion_web supabase-kong
+    name: hcd-votacion_web
+
+volumes:
+  caddy_datos:
+  caddy_config:

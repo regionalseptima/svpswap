@@ -1,0 +1,17 @@
+# Aplicación (concejales, Presidencia, Secretaría, pantalla y portal).
+{$DOMINIO} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	reverse_proxy app:3000
+}
+
+# Opcional: Supabase autoalojado en el mismo VPS (API, Auth y Realtime pasan por Kong).
+# Descomentá si usás DOMINIO_SUPABASE y conectaste la red (ver docker-compose.yml).
+# {$DOMINIO_SUPABASE} {
+# 	reverse_proxy supabase-kong:8000
+# }

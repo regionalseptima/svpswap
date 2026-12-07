@@ -144,6 +144,7 @@ export function useSesionEnVivo(sesionId: string | null, op: Opciones = {}): Est
     opRef.current = op;
   });
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- usa refs a propósito (cola de recargas)
   const recargar = useCallback(() => {
     if (!sesionId) return;
     if (temporizador.current) clearTimeout(temporizador.current);
@@ -174,6 +175,7 @@ export function useSesionEnVivo(sesionId: string | null, op: Opciones = {}): Est
     if (!sesionId) return;
     const sb = supabaseNavegador();
     recargar();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- asíncrona: actualiza al volver del servidor
     sincronizarReloj();
     let canal = sb.channel(`sesion:${sesionId}:${Math.random().toString(36).slice(2)}`);
     canal = canal.on("postgres_changes", { event: "*", schema: "public", table: "sesiones", filter: `id=eq.${sesionId}` }, recargar);
