@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+ * Identidad: "recinto". Tinta azul profunda, papel cálido y tres colores de
+ * voto que se respetan en todo el sistema (celular, Presidencia, pantalla,
+ * portal y actas). Tipografía del sistema con números tabulares.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-tinta-950: #0b1220;
+  --color-tinta-900: #111b2e;
+  --color-tinta-800: #1a2742;
+  --color-tinta-700: #253658;
+  --color-tinta-600: #34496f;
+  --color-tinta-400: #7d8fb0;
+  --color-tinta-200: #c9d2e3;
+
+  --color-papel: #f7f4ee;
+  --color-papel-2: #efeae0;
+  --color-linea: #ddd6c8;
+  --color-texto: #1c2333;
+  --color-texto-2: #5b6475;
+
+  --color-acento: #2f5bd3;
+  --color-acento-claro: #dfe7fb;
+
+  --color-afirmativo: #15803d;
+  --color-afirmativo-claro: #dcfce7;
+  --color-negativo: #c2261d;
+  --color-negativo-claro: #fee2e2;
+  --color-abstencion: #b7791f;
+  --color-abstencion-claro: #fef3c7;
+  --color-sin-voto: #8a93a6;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-papel);
+    color: var(--color-texto);
+    font-feature-settings: "tnum" 1, "cv11" 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility presionable {
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
+  touch-action: manipulation;
+  user-select: none;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) { transform: none; }
+  }
+}
+
+@utility boton {
+  @apply presionable inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45;
+}
+
+@layer components {
+  /* Respuesta inmediata al presionar: ver @utility presionable. */
+  .boton-primario {
+    @apply boton bg-tinta-900 text-white;
+  }
+  .boton-secundario {
+    @apply boton border border-linea bg-white text-texto;
+  }
+  .boton-peligro {
+    @apply boton bg-negativo text-white;
+  }
+  .boton-acento {
+    @apply boton bg-acento text-white;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .boton-primario:hover:not(:disabled) { background: var(--color-tinta-700); }
+    .boton-secundario:hover:not(:disabled) { background: var(--color-papel-2); }
+    .boton-acento:hover:not(:disabled) { background: #2549b0; }
+  }
+
+  .campo {
+    @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base text-texto placeholder:text-texto-2/60;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .campo:focus {
+    outline: none;
+    border-color: var(--color-acento);
+    box-shadow: 0 0 0 3px var(--color-acento-claro);
+  }
+  .etiqueta {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-texto-2 uppercase;
+  }
+  .tarjeta {
+    @apply rounded-2xl border border-linea bg-white;
+  }
+  .titulo-seccion {
+    @apply text-xs font-semibold tracking-[0.08em] text-texto-2 uppercase;
+  }
+
+  /* Superficie translúcida para barras flotantes (el contenido pasa por debajo). */
+  .material {
+    background: color-mix(in oklab, var(--color-papel) 78%, transparent);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  /* Entrada de contenido: corta, sin escala desde cero. */
+  .aparecer {
+    animation: aparecer 320ms var(--ease-out) both;
+  }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes latido-vivo {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.punto-vivo { animation: latido-vivo 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aparecer { animation: aparecer-suave 200ms ease both; }
+  .punto-vivo { animation: none; }
+}
+@keyframes aparecer-suave { from { opacity: 0; } }
+
+@media (prefers-reduced-transparency: reduce) {
+  .material { background: var(--color-papel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
