@@ -663,6 +663,9 @@ isOneToOne: false
 "abrir_votacion":
 { Args: { "p_articulo"?: string,"p_item"?: string,"p_mocion"?: string,"p_modalidad": Database["public"]['Enums']["modalidad_votacion"],"p_regla": Json,"p_segundos"?: number,"p_sesion": string,"p_titulo": string }; Returns: string
                            },
+"ahora":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "anular_votacion":
 { Args: { "p_motivo": string,"p_votacion": string }; Returns: undefined
                            },

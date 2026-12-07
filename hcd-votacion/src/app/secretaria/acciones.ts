@@ -81,6 +81,7 @@ export async function guardarComision(_: unknown, d: FormData): Promise<Resultad
   if (!fila.nombre) return { ok: false, error: "La comisión necesita un nombre." };
   const { error } = id ? await sb.from("comisiones").update(fila).eq("id", id) : await sb.from("comisiones").insert(fila);
   if (error) return falla(error);
+  revalidatePath("/secretaria/comisiones");
   revalidatePath("/secretaria/expedientes");
   return { ok: true };
 }

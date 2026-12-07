@@ -164,3 +164,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dialogo, .dialogo[open] { transform: none; }
 }
+
+/* Impresión de credenciales y documentos: solo lo marcado como imprimible. */
+@media print {
+  body:has(.imprimible) * { visibility: hidden; }
+  body:has(.imprimible) .imprimible, body:has(.imprimible) .imprimible * { visibility: visible; }
+  body:has(.imprimible) .imprimible { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .tarjeta { border-color: #bbb; }
+}

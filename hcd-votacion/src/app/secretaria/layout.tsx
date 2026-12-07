@@ -10,8 +10,9 @@ export default async function LayoutSecretaria({ children }: LayoutProps<"/secre
         { href: "/secretaria/sesiones", etiqueta: "Sesiones" },
         { href: "/secretaria/cuerpo", etiqueta: "Concejales y bloques" },
         { href: "/secretaria/expedientes", etiqueta: "Expedientes" },
+        { href: "/secretaria/comisiones", etiqueta: "Comisiones" },
         { href: "/secretaria/reglamento", etiqueta: "Reglamento" },
-        { href: "/historial", etiqueta: "Historial" },
+        { href: "/portal/sesiones", etiqueta: "Historial y portal" },
       ]}
     >
       {children}
