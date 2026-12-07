@@ -1,12 +1,5 @@
-import { exigirRol } from "@/lib/auth/sesion";
-import { salir } from "@/app/ingresar/acciones";
+import { redirect } from "next/navigation";
 
-export default async function Pagina() {
-  const u = await exigirRol("admin", "secretaria");
-  return (
-    <main className="p-8">
-      <p>Hola, {u.nombre} ({u.rol})</p>
-      <form action={salir}><button className="boton-secundario mt-4">Salir</button></form>
-    </main>
-  );
+export default function Inicio() {
+  redirect("/secretaria/sesiones");
 }
